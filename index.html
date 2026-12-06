@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RobustLoop: where timing faults start to harm robot software, and what an update changes.">
+<title>RobustLoop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE project site; what a team hands over and gets back, how RobustLoop works today, and one clickable drawing of what it is made of, with the evidence for each part
+   IDEA in -> RobustLoop -> out; four steps with current data; one architecture drawing whose parts open a panel: made of, does, evidence, open
+   PICTURE team -> machine frame (run manager; fault generator -> player <-> program -> comparison; reference programs under the program; study record) -> back to the team
+   COLOUR stone ground, black ink, brick for the selected part and for the team's inputs, white boxes
+   TYPE Schibsted Grotesk 700 + Schibsted Grotesk
+   LAYOUT laptop: drawing left, sticky panel right; phone: drawing top to bottom, panel below it */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--soft:light-dark(#dcd8d1,#24211d);--ink:light-dark(#141210,#ece8e2);--quiet:light-dark(#57524c,#a8a197);--rule:light-dark(#c4bfb7,#3b3631);--brick:light-dark(#c8371e,#e65c43);--onbrick:light-dark(#ffffff,#171513)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--brick);text-underline-offset:3px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:clamp(24px,4vw,48px)}
+.brand{font-weight:700;font-size:20px;text-decoration:none}
+.top a.c{font-size:15px;color:var(--quiet);text-decoration:none}
+h1{font-weight:700;letter-spacing:-.02em;line-height:1.06;margin:0;font-size:clamp(34px,5vw,58px);max-width:15em}
+.sub{font-size:18px;color:var(--quiet);margin:18px 0 0;max-width:44em}
+.sub b{color:var(--ink);font-weight:500}
+.flow{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:900px){.flow{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:0}}
+.step{background:var(--soft);padding:24px}
+.step.rl{background:var(--panel);border-left:4px solid var(--brick)}
+.step h2{font-size:16px;font-weight:700;margin:0 0 14px}
+.step.rl h2{color:var(--brick)}
+.step ul{margin:0;padding:0;list-style:none}
+.step li{font-size:17px;padding-left:16px;position:relative}
+.step li+li{margin-top:12px}
+.step li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--ink)}
+.step.rl li::before{background:var(--brick)}
+.ar{display:flex;align-items:center;justify-content:center;color:var(--brick);font-weight:700;font-size:22px;line-height:1}
+.ar::before{content:"↓"}
+@media(min-width:900px){.ar::before{content:"→"}}
+.not{margin-top:14px;border-top:2px solid var(--ink);padding-top:14px;font-size:17px}
+
+.how{margin-top:clamp(56px,8vw,104px)}
+.how>h2,.build>h2{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.02em;line-height:1.08;margin:0}
+.how>p,.build>p{font-size:16px;color:var(--quiet);margin:10px 0 clamp(20px,3vw,32px);max-width:46em}
+.st{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--ink)}
+.st:last-of-type{border-bottom:2px solid var(--ink)}
+@media(min-width:900px){.st{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.sl{padding:24px 0}
+@media(min-width:900px){.sl{padding-right:28px}}
+.num{font-size:14px;font-weight:700;color:var(--brick)}
+.sl h3{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.15;margin:4px 0 0}
+.gain{margin:14px 0 0;font-size:17px;padding-left:14px;border-left:3px solid var(--brick)}
+.sd{background:var(--panel);padding:24px;border-left:1px solid var(--rule)}
+.sd p{margin:0;font-size:16px}
+.sd p+p{margin-top:10px}
+.vis{margin-top:16px}
+.lvl{font-size:13px;color:var(--quiet);margin:14px 0 0 !important}
+.lvl b{color:var(--ink);font-weight:500}
+.g{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.g i{aspect-ratio:1;border:1.5px solid var(--ink)}
+.g i.s{background:var(--ink)}
+.gl{display:grid;grid-template-columns:6.8em minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--quiet)}
+.gl+.gl{margin-top:3px}
+.env .r{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:13px;color:var(--quiet);padding-block:2px}
+.env .tr{position:relative;height:10px;border-bottom:1px solid var(--rule);margin-right:6px}
+.env .dot{position:absolute;top:0;width:10px;height:10px;border-radius:50%;background:var(--brick);transform:translateX(-50%)}
+.env .dot.none{background:var(--panel);border:1.5px solid var(--quiet)}
+.fl .r{display:grid;grid-template-columns:minmax(7.5em,.9fr) minmax(0,1.6fr) 2.6em;gap:10px;align-items:center;font-size:13px;color:var(--quiet);padding-block:3px}
+.fl .tk{height:12px;background:var(--soft);position:relative}
+.fl .tk i{position:absolute;left:0;top:0;bottom:0;background:var(--brick)}
+.fl b{color:var(--ink);text-align:right}
+
+/* steps with examples */
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:900px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tabs button{font:inherit;font-size:14px;font-weight:700;line-height:1.3;text-align:left;color:var(--ink);background:var(--soft);border:2px solid transparent;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.tabs button i{font-style:normal;color:var(--brick)}
+.tabs button[aria-selected=true]{background:var(--panel);border-color:var(--brick)}
+.tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage{margin-top:10px;background:var(--panel);padding:clamp(14px,2vw,22px);border-top:4px solid var(--brick)}
+.io{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:900px){.io{grid-template-columns:minmax(0,.8fr) 28px minmax(0,1fr) 28px minmax(0,1.2fr);gap:0}}
+.ioc{background:var(--soft);padding:14px}
+.ioc.rl{background:var(--panel);border:2px solid var(--brick)}
+.ioc .lb{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:4px}
+.ioc.rl .lb{color:var(--brick)}
+.ioc p{margin:0;font-size:15px}
+.ioc ul{margin:0;padding:0;list-style:none}
+.ioc li{font-size:15px;padding-left:14px;position:relative}
+.ioc li+li{margin-top:6px}
+.ioc li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--brick)}
+.chip{display:inline-block;border:1.5px solid var(--ink);padding:1px 8px;font-size:12px;font-weight:700;margin:8px 6px 0 0;background:var(--panel)}
+.ioc .sm{font-size:13px;color:var(--quiet);margin-top:12px}
+.g76{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:3px}
+.g76 i{aspect-ratio:1;border:1.5px solid var(--ink)}
+.g76 i.x{background:var(--brick);border-color:var(--brick)}
+.stage .lvl{margin-top:14px !important}
+.win{display:flex;gap:4px;margin-top:12px;font-size:11px;font-weight:700}
+.win span{padding:6px 6px;border:1.5px solid var(--ink);text-align:center;line-height:1.2}
+.win .imu{flex:5;background:var(--ink);color:var(--panel)}
+.win .ps{flex:2;border-style:dashed;color:var(--quiet);font-weight:400}
+.win .wh{flex:1.6;background:var(--quiet);border-color:var(--quiet);color:var(--panel)}
+.win .ck{flex:2.4;border-color:var(--brick);color:var(--brick)}
+.gapbar.two .sm{margin:6px 0 3px}
+.cf{display:grid;gap:0}
+.cfr{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:1px solid var(--rule);padding:14px 0}
+@media(min-width:900px){.cfr{grid-template-columns:8.5em minmax(0,1fr) 28px minmax(0,1fr);gap:0;align-items:stretch}}
+.cfl b{font-size:15px}
+@media(min-width:900px){.cfl{padding-right:12px}}
+.bef,.aft{padding:12px}
+.bef{background:var(--soft)}
+.aft{background:var(--panel);border:2px solid var(--brick)}
+.bef .t,.aft .t{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:8px}
+.aft .t{color:var(--brick)}
+.bef p,.aft p{margin:8px 0 0;font-size:14px}
+.mrow{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;align-items:center;font-size:11px;color:var(--quiet)}
+.mrow+.mrow{margin-top:4px}
+.trk{position:relative;height:14px;border-bottom:1px solid var(--rule)}
+.trk i{position:absolute;top:1px;width:2px;height:12px;background:var(--ink)}
+.trk b{position:absolute;top:3px;width:8px;height:8px;border-radius:50%;background:var(--brick);transform:translateX(-50%)}
+.key2{font-size:11px !important;color:var(--quiet);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.key2 i{display:inline-block}
+.key2 .k1{width:2px;height:10px;background:var(--ink)}
+.key2 .k2{width:8px;height:8px;border-radius:50%;background:var(--brick);margin-left:8px}
+.steps{display:flex;flex-wrap:wrap;gap:3px;font-size:11px;font-weight:700}
+.steps span{padding:4px 6px;border:1.5px solid var(--ink)}
+.steps .sd1{background:var(--ink);color:var(--panel)}
+.steps .sd2{border-style:dashed;color:var(--quiet);font-weight:400}
+.steps .sd3{border-color:var(--brick);color:var(--brick)}
+.seqs{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--quiet)}
+.seqs+.seqs{margin-top:4px}
+.seqs span{width:6.2em;flex:none}
+.seqs em{font-style:normal;font-weight:700;padding:3px 8px;font-size:12px}
+.m-imu{background:var(--ink);color:var(--panel)}
+.m-wh{background:var(--quiet);color:var(--panel)}
+.m-ps{border:1.5px dashed var(--quiet);color:var(--quiet);font-weight:400 !important}
+.q{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px;color:var(--quiet)}
+.q i{width:14px;height:18px;border:1.5px solid var(--ink)}
+.q i.f{background:var(--ink)}
+.q u{width:14px;height:18px;border:1.5px dashed var(--brick);background:color-mix(in srgb,var(--brick) 20%,transparent);text-decoration:none}
+.q span{margin-left:6px;font-weight:700}
+.bef .q span{color:var(--brick)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px !important;line-height:1.6;margin-top:0 !important}
+.mono b{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:13px}
+.aft .mono b{color:var(--brick)}
+.rng{display:grid;gap:4px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:11px;color:var(--quiet)}
+.rt{position:relative;height:10px;background:var(--soft)}
+.rt i{position:absolute;top:0;bottom:0;background:var(--brick)}
+.rt i.pt1{width:3px;background:var(--ink);top:-3px;bottom:-3px}
+.lad2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:12px;color:var(--quiet)}
+.lad2 b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);text-align:right}
+.lad2 b:nth-of-type(2){color:var(--brick)}
+.net{font-size:15px;margin:10px 0 0;padding:10px 14px;background:var(--soft)}
+.known{background:var(--soft);border-left:4px solid var(--ink);padding:10px 14px;margin-bottom:18px}
+.known span,.gives span{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:2px}
+.known p{margin:0;font-size:15px}
+.known small{display:block;font-size:12px;color:var(--quiet);margin-top:6px}
+.gives{border-left:4px solid var(--brick);padding:8px 14px;margin-top:18px}
+.gives span{color:var(--brick)}
+.gives p{margin:0;font-size:16px;font-weight:500}
+.cap{font-size:12px;font-weight:700;color:var(--quiet);margin:0 0 8px}
+.lead2{font-size:15px;margin:0 0 12px}
+.sm2{font-size:14px;color:var(--quiet);margin:4px 0 0}
+.s1{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.s1{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:32px}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--soft);padding:12px;border-left:4px solid var(--ink)}
+.tile b{display:block;font-size:15px}
+.tile span{display:block;font-size:13px;color:var(--quiet);margin-top:2px;line-height:1.35}
+.tile em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:var(--brick);margin-top:6px}
+.bb{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.3fr) minmax(0,.75fr);align-items:center;gap:6px}
+.bside{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--quiet);line-height:1.3}
+.bside:last-child{justify-content:flex-start}
+.bside:first-child{justify-content:flex-end;text-align:right}
+.bside i{font-style:normal;color:var(--brick);font-weight:700;font-size:20px}
+.bbox{background:var(--ink);color:var(--bg);padding:22px 12px;text-align:center}
+.bbox b{display:block;font-size:18px}
+.bbox span{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.bbox .seal{display:inline-block;font-style:normal;margin-top:10px;border:1.5px solid var(--brick);color:var(--brick);font-size:11px;font-weight:700;padding:1px 6px}
+.bbox small{display:block;margin-top:8px;font-size:11px;opacity:.7}
+.bbox.sm{padding:12px;margin-bottom:12px}
+.bbox.sm b{font-size:15px}
+.tl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:900px){.tl{grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.2fr);align-items:stretch}}
+.wn{background:var(--soft);padding:10px}
+.wl{display:block;font-size:12px;font-weight:700;color:var(--quiet)}
+.wn .win{margin-top:6px}
+.wo{display:block;font-size:12px;color:var(--quiet);margin-top:6px;padding-left:12px;position:relative}
+.wo::before{content:"";position:absolute;left:0;top:.45em;width:7px;height:7px;border-radius:50%;background:var(--brick)}
+.wn.more{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--quiet);background:transparent;border:1.5px dashed var(--rule)}
+.twin{background:var(--panel);border:2px solid var(--brick);padding:12px}
+.twin b{display:block;color:var(--brick);font-size:16px}
+.twin span{display:block;font-size:13px;margin-top:2px}
+.axis{position:relative;margin-top:10px;border-top:2px solid var(--ink);padding-top:4px;font-size:12px;color:var(--quiet);text-align:right;padding-right:14px}
+.axis::after{content:"";position:absolute;right:0;top:-7px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rules span{font-size:13px;border:1.5px solid var(--ink);padding:3px 8px}
+.s3{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.s3{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}}
+.ladder{display:grid;gap:4px}
+.lr{display:grid;grid-template-columns:4em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 8px;font-size:13px}
+.lr .ln{font-weight:700}
+.rule{position:relative;height:16px}
+.rule::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--ink)}
+.rule i{position:absolute;top:2px;height:12px;left:50%;transform:translateX(-50%);background:var(--panel);border:1.5px dashed var(--brick)}
+.vd{font-size:12px;font-weight:700;color:var(--quiet)}
+.vd.up{color:var(--brick)}
+.lr.lim{background:var(--soft);border-left:4px solid var(--brick)}
+.res3{background:var(--soft);padding:16px}
+.bignum{font-size:clamp(44px,6vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:0;color:var(--brick)}
+.s4{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:700px){.s4{grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr);align-items:center}}
+.ver{background:var(--soft);padding:16px}
+.ver .gt i{background:var(--panel)}
+.stage>.sm,.s3 .sm{font-size:13px;color:var(--quiet);margin:8px 0 0}
+.lim{font-size:16px;font-weight:700;margin:10px 0 0}
+.eq{text-align:center}
+.eq b{display:block;font-size:56px;line-height:1;color:var(--brick)}
+.eq span{display:block;font-size:12px;color:var(--quiet);margin-top:4px}
+.gapbar.two .gt+.sm{margin-top:10px}
+
+.it{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;line-height:inherit;text-decoration:underline dotted var(--quiet);text-underline-offset:4px}
+.it::after{content:" +";color:var(--brick);font-weight:700;text-decoration:none;display:inline-block;margin-left:2px}
+.it:hover{color:var(--brick)}
+.it[aria-expanded=true]{color:var(--brick);text-decoration:underline solid var(--brick)}
+.it[aria-expanded=true]::after{content:" \2212"}
+.it:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+.hint2{font-size:14px;color:var(--quiet);margin:12px 0 0;max-width:52em}
+.detail{position:relative;margin-top:14px;background:var(--panel);border-top:4px solid var(--brick);padding:clamp(16px,2.2vw,26px)}
+.dclose{position:absolute;top:10px;right:12px;font:inherit;font-size:26px;line-height:1;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 8px}
+.dclose:focus-visible{outline:3px solid var(--brick)}
+.dhead{margin-bottom:14px;padding-right:40px}
+.dhead span{font-size:12px;font-weight:700;color:var(--brick)}
+.dhead h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.1;margin:2px 0 0}
+.dsec .lvl{margin-top:14px !important}
+.dsec>.sm,.dsec .exl .sm{font-size:13px;color:var(--quiet);margin:8px 0 0}
+.dsec[data-tone=grey]{--brick:var(--ink)}
+.dsec[data-tone=grey] .dhead span{color:var(--quiet)}
+.dsec[data-tone=red] .known{background:none;border-left:4px solid var(--brick);padding:2px 0 2px 14px}
+.dsec[data-tone=red] .known span{color:var(--brick)}
+.dsec[data-tone=red] .bef{background:none;padding:12px 14px 12px 0}
+.dsec[data-tone=red] .bef .t{color:var(--ink)}
+.dsec[data-tone=red] .bef .t::before{content:"Cause · ";color:var(--quiet);font-weight:400}
+.detail[data-tone=grey]{border-top-color:var(--ink)}
+.dsec[data-tone=red] .net{background:none;border-left:4px solid var(--brick);padding:4px 0 4px 14px}
+.dsec[data-tone=red] .wn{background:none;border:1.5px solid var(--rule)}
+.dsec[data-tone=red] .lr.lim{background:none;border:1.5px solid var(--brick);border-left-width:4px}
+.cmpv.one{grid-template-columns:minmax(0,1fr);max-width:560px}
+.resline{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:6px}
+.resline>span{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px}
+.resline p{margin:6px 0 0;font-size:14px}
+.step:not(.rl) .it::after{color:var(--ink)}
+.step:not(.rl) .it:hover,.step:not(.rl) .it[aria-expanded=true]{color:var(--ink);text-decoration:underline solid var(--ink)}
+.field{margin-top:clamp(40px,6vw,72px);--brick:var(--ink)}
+.sech{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.02em;line-height:1.1;margin:0}
+.secsub{font-size:15px;color:var(--quiet);margin:8px 0 18px}
+.withrl{margin-top:clamp(44px,6vw,72px);color:var(--brick)}
+.withrl+.flow{margin-top:18px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--soft);padding:16px}
+@media(min-width:900px){.frow{grid-template-columns:minmax(0,.75fr) minmax(0,2fr);gap:24px}}
+.frow+.frow{margin-top:8px}
+.fl1>span{display:block;font-size:13px;font-weight:700;color:var(--quiet)}
+.fl1 h3{font-size:clamp(18px,2vw,21px);letter-spacing:-.01em;line-height:1.2;margin:2px 0 6px}
+.fl1 p{font-size:14px;margin:0}
+.fl1 small{display:block;font-size:12px;color:var(--quiet);margin-top:8px}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mini{background:var(--panel);padding:12px}
+.mini>b{display:block;font-size:13px;margin-bottom:8px}
+.mini p{font-size:13px;margin:8px 0 0}
+.mini p.mono{margin-top:0}
+.mini code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.field .q span{color:var(--ink)}
+.scope0{font-size:15px;color:var(--quiet);margin:12px 0 0;max-width:44em}
+.toc{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:15px;font-weight:700}
+.toc a{text-decoration:none;display:inline-flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+
+.toc i{font-style:normal;font-size:12px;color:var(--quiet)}
+.dsec[data-tone=red] .cfr .aft .t{display:none}
+.dsec .cfr{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.dsec .cfr{grid-template-columns:8.5em minmax(0,1fr)}}
+.cx{margin-top:clamp(40px,6vw,72px)}
+.cxhead{display:none}
+@media(min-width:900px){.cxhead{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);font-size:14px;font-weight:700;margin-bottom:8px}}
+.cxhead span:first-child{color:var(--quiet)}
+.cxhead span:last-child{color:var(--brick)}
+.cxr{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media(min-width:900px){.cxr{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:0}}
+.cxr+.cxr{margin-top:10px}
+.cxb{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;padding:16px 48px 16px 16px;position:relative;width:100%;display:block}
+.cxb.today{background:var(--soft)}
+.cxb.rl{background:var(--panel);border-left:4px solid var(--brick)}
+.cxb .n{display:block;font-size:12px;font-weight:700;color:var(--quiet)}
+.cxb.rl .n{color:var(--brick)}
+.cxb h3{font-size:clamp(17px,1.9vw,20px);letter-spacing:-.01em;line-height:1.2;margin:2px 0 6px}
+.cxb p{font-size:14px;margin:0;color:var(--quiet)}
+.cxb .pl{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;line-height:1}
+.cxb .pl::before{content:"+"}
+.cxb[aria-expanded=true] .pl::before{content:"\2212"}
+.cxb.rl .pl{border-color:var(--brick);color:var(--brick)}
+.cxb.today[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.cxb.rl[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--brick)}
+.cxb:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.cxb:hover h3{text-decoration:underline;text-underline-offset:3px}
+.cxd{padding:clamp(14px,2vw,20px);border-top:1px solid var(--rule)}
+.cxd[data-tone=grey]{background:var(--soft)}
+.cxd[data-tone=red]{background:var(--panel);border-left:4px solid var(--brick)}
+.cxr>.cxb.today{order:1}.cxr>.cxd[data-tone=grey]{order:2}.cxr>.ar{order:3}.cxr>.cxb.rl{order:4}.cxr>.cxd[data-tone=red]{order:5}
+.cxr>.cxb[aria-expanded=true]{box-shadow:none}
+.cxd[data-tone=red] .ver{background:none;border:1.5px solid var(--rule)}
+.cxd[data-tone=red] .ver .gt i{background:var(--soft)}
+.cxr>.cxb[aria-expanded=true] h3{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){
+  .cxr{align-items:start}
+  .cxr>.cxb.today{grid-row:1;grid-column:1;align-self:stretch}
+  .cxr>.ar{grid-row:1;grid-column:2;align-self:center}
+  .cxr>.cxb.rl{grid-row:1;grid-column:3;align-self:stretch}
+  .cxr>.cxd[data-tone=grey]{grid-row:2;grid-column:1}
+  .cxr>.cxd[data-tone=red]{grid-row:2;grid-column:3}
+  .cxd .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cxd .s4{grid-template-columns:minmax(0,1fr)}
+  .cxd .cfr{grid-template-columns:7em minmax(0,1fr)}
+  .cxd .minis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+.srcnote{font-size:12px;color:var(--quiet);margin:10px 0 0}
+.io2{margin-top:clamp(48px,7vw,88px)}
+.io2 .flow{margin-top:18px}
+.cxd[data-tone=red] .res3{background:none;border:1.5px solid var(--rule)}
+.status{border:1.5px dashed var(--ink);padding:10px 14px;margin:0 0 16px;max-width:760px}
+.status>span{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+.status ul{margin:0;padding:0;list-style:none}
+.status li{font-size:14px}
+.status li+li{margin-top:6px}
+.exmeas{border:1.5px solid var(--ink);padding:8px 12px;margin:0 0 14px;max-width:720px}
+.exmeas span{display:block;font-size:12px;font-weight:700}
+.exmeas p{margin:2px 0 0;font-size:15px}
+.next{margin-top:clamp(56px,8vw,96px)}
+.nx{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:700px){.nx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.nx{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.nxc{background:var(--panel);border-top:3px solid var(--ink);padding:16px}
+.nxn{display:block;font-size:12px;font-weight:700;color:var(--quiet)}
+.nxc h3{font-size:18px;letter-spacing:-.01em;line-height:1.2;margin:2px 0 8px}
+.nxc p{font-size:14px;margin:0}
+.nxc .gv{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+.dvhead{display:none}
+@media(min-width:900px){.dvhead{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1.3fr) 30px minmax(0,1fr);font-size:14px;font-weight:700;margin-bottom:8px}}
+.dvhead span:nth-child(1){color:var(--quiet)}
+.dvhead span:nth-child(3){color:var(--brick)}
+.dvr{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media(min-width:900px){.dvr{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.3fr) 30px minmax(0,1fr);gap:0;align-items:stretch}}
+.dvr+.dvr{margin-top:10px}
+.dvt{background:var(--soft);padding:14px}
+.dvt .n{display:block;font-size:12px;font-weight:700;color:var(--quiet)}
+.dvt p{margin:2px 0 0;font-size:15px}
+.dvd{background:var(--panel);border:2px dashed var(--brick);padding:14px}
+.dvd h3{font-size:18px;letter-spacing:-.01em;line-height:1.2;margin:0 0 6px;color:var(--brick)}
+.dvd p{margin:0;font-size:14px}
+.dvg{padding:14px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.dvg p{margin:0;font-size:15px;font-weight:500}
+.today0{background:var(--soft);padding:12px 16px;max-width:760px;margin-top:6px}
+.today0 span{display:block;font-size:12px;font-weight:700;color:var(--quiet)}
+.today0 p{margin:2px 0 0;font-size:15px}
+.path{position:relative;max-width:760px;margin-top:6px;padding:0 0 0 36px}
+.path::before{content:"";position:absolute;left:12px;top:12px;bottom:36px;width:2px;background:var(--brick)}
+.pst{position:relative;padding-bottom:24px}
+.pst::before{content:"";position:absolute;left:-32px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--brick);box-sizing:border-box}
+.pst.next1::before{background:var(--bg);border:2px dashed var(--brick)}
+.pst.aim::before{background:var(--bg);border:3px solid var(--brick)}
+.pst .pstl{display:block;font-size:12px;font-weight:700;color:var(--brick)}
+.pst h3{font-size:clamp(18px,2vw,21px);letter-spacing:-.01em;line-height:1.2;margin:2px 0 6px}
+.pst p{margin:0;font-size:15px}
+.pst .wg{margin-top:6px;font-weight:500}
+.pst .wg b{font-weight:700}
+.psb{font:inherit;color:inherit;background:none;border:0;padding:0 40px 0 0;text-align:left;cursor:pointer;display:block;width:100%;position:relative}
+.psb h3{font-size:clamp(18px,2vw,21px);letter-spacing:-.01em;line-height:1.2;margin:2px 0 0}
+.psb:hover h3,.psb[aria-expanded=true] h3{text-decoration:underline;text-underline-offset:3px}
+.psb .pl{position:absolute;top:8px;right:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--brick);color:var(--brick);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;line-height:1}
+.psb .pl::before{content:"+"}
+.psb[aria-expanded=true] .pl::before{content:"\2212"}
+.psb:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+.psd{padding-top:8px}
+.closing{margin-top:clamp(48px,7vw,80px);border-top:2px solid var(--ink);padding-top:22px;max-width:52em}
+.closing p{font-size:18px;margin:0}
+.closing p+p{margin-top:12px}
+.nxo{font-size:14px;color:var(--quiet);margin:14px 0 0}
+.nxo b{color:var(--ink);font-weight:500}
+.exl{max-width:680px}
+.s3r{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.s3r .res3{max-width:520px}
+.cmpv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:800px){.cmpv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dsec .ticks{max-width:560px}
+
+/* the one drawing */
+.build{margin-top:clamp(56px,8vw,104px)}
+.arch{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1000px){.arch{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px}}
+.dg{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+.pt{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--panel);border:2px solid var(--ink);padding:10px 12px;display:block;width:100%;position:relative}
+.pt b{display:block;font-size:15px;line-height:1.2}
+.pt span{display:block;font-size:12.5px;color:var(--quiet);line-height:1.35;margin-top:3px}
+.pt em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:var(--brick);border:1.5px solid var(--brick);padding:0 5px;margin-top:6px;line-height:1.5}
+.pt:hover{background:color-mix(in srgb,var(--brick) 6%,var(--panel))}
+.pt:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.pt[aria-pressed=true]{border-color:var(--brick);box-shadow:inset 0 0 0 2px var(--brick)}
+.pt[aria-pressed=true] b{color:var(--brick)}
+.pt.dash{border-style:dashed}
+.pt.team,.pt.out{background:var(--soft)}
+.vcn{height:30px;position:relative}
+.vcn::before{content:"";position:absolute;left:28px;top:3px;bottom:8px;width:2px;background:var(--ink)}
+.vcn::after{content:"";position:absolute;left:23px;bottom:1px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.vcn span{position:absolute;left:44px;top:5px;font-size:12px;color:var(--quiet)}
+.frame{border:2px dashed var(--quiet);padding:14px clamp(10px,1.6vw,16px) 16px;display:grid;gap:12px}
+.pt.mach{background:transparent;border:0;padding:0;font-size:13px}
+.pt.mach b{font-size:13px;text-decoration:underline dotted var(--quiet);text-underline-offset:3px}
+.pt.mach[aria-pressed=true]{box-shadow:none}
+.pt.mach[aria-pressed=true] b{text-decoration:underline;text-decoration-color:var(--brick);text-underline-offset:3px}
+.row,.row2{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.row,.row2{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 34px minmax(0,1fr) 30px minmax(0,1fr)}}
+.row2>.pt{grid-column:1}
+@media(min-width:620px){.row2>.pt{grid-column:5}}
+.hcn{position:relative;height:28px}
+.hcn::before{content:"";position:absolute;left:28px;top:3px;bottom:8px;width:2px;background:var(--ink)}
+.hcn::after{content:"";position:absolute;left:23px;bottom:1px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.hcn.both i{position:absolute;left:23px;top:0;border:6px solid transparent;border-bottom:8px solid var(--ink);border-top:0}
+@media(min-width:620px){
+  .hcn{height:auto}
+  .hcn::before{left:3px;right:9px;top:36px;bottom:auto;width:auto;height:2px}
+  .hcn::after{left:auto;right:1px;top:31px;bottom:auto;border:6px solid transparent;border-left:8px solid var(--ink);border-right:0}
+  .hcn.both i{left:0;top:31px;border:6px solid transparent;border-right:8px solid var(--ink);border-left:0}
+  .hcn.both::before{left:7px}
+}
+.hint{font-size:13px;color:var(--quiet);margin:10px 0 0}
+
+.panel{background:var(--panel);border-top:4px solid var(--brick);padding:22px}
+@media(min-width:1000px){.panel{position:sticky;top:16px}}
+.pp h3{font-size:22px;letter-spacing:-.01em;line-height:1.2;margin:0 0 4px}
+.pp .what{font-size:15px;color:var(--quiet);margin:0 0 14px}
+.blk{border-top:1px solid var(--rule);padding:10px 0}
+.blk .lb{display:block;font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:2px}
+.blk.ev .lb{color:var(--brick)}
+.blk p{margin:0;font-size:15px}
+.blk p+p{margin-top:6px}
+.blk ul{margin:0;padding:0;list-style:none}
+.blk li{font-size:15px;padding-left:16px;position:relative}
+.blk li+li{margin-top:6px}
+.blk li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;background:var(--ink)}
+.blk.op li{color:var(--quiet)}
+.blk.op li::before{background:transparent;border:1.5px solid var(--brick);width:7px;height:7px}
+.claim{border-top:1px solid var(--rule);padding:10px 0}
+.claim b{display:block;font-size:15px}
+.claim p{margin:2px 0 0;font-size:15px}
+.claim small{display:block;font-size:13px;color:var(--quiet);margin-top:3px}
+.src{font-size:12px;color:var(--quiet);margin:10px 0 0}
+.src code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+
+.exstart{font:inherit;font-size:15px;font-weight:700;color:var(--onbrick);background:var(--brick);border:0;padding:10px 16px;margin-top:12px;cursor:pointer}
+.exstart:focus-visible,.exnav button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.exn{display:block;font-size:12px;font-weight:700;color:var(--brick);margin-bottom:4px}
+.exnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:2px solid var(--ink)}
+.exnav button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:6px 12px;cursor:pointer}
+.exnav button:last-child{background:var(--ink);color:var(--panel)}
+.ticks{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;align-items:center;font-size:12px;color:var(--quiet);margin-top:12px}
+.ticks div{display:flex;gap:2px;height:16px}
+.ticks div i{flex:1;background:var(--ink)}
+.ticks div i.gap{background:transparent;border-bottom:2px solid var(--brick)}
+.ticks div i.w{background:var(--quiet)}
+.ticks div i.off{background:transparent}
+.gapbar{margin-top:14px}
+.gt{position:relative;height:16px;background:var(--brick)}
+.gt i{position:absolute;left:0;top:0;bottom:0;background:var(--soft)}
+.gt b{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);transform:translateX(-50%)}
+.gx{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--quiet);margin-top:4px;height:16px}
+.gx span[style]{position:absolute;transform:translateX(-50%);color:var(--ink);font-weight:700}
+.gk{display:flex;justify-content:space-between;font-size:12px;color:var(--quiet);margin-top:4px}
+footer{border-top:1px solid var(--rule);margin-top:clamp(24px,4vw,48px)}
+.contact{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;font-size:16px}
+.contact p{margin:0}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="#">RobustLoop</a><a class="c" href="#contact">Contact</a></div>
+  <h1>Where timing faults start to harm robot software, and what an update changes</h1>
+  <p class="sub">Robot software relies on sensor data that arrives on time. Timing faults, sensor messages that arrive late, go missing or carry a shifted timestamp, can throw off what the software estimates, such as a robot's heading. A fault test checks this by feeding one fault at one size and reporting pass or fail, so how large a timing fault the software can take stays unknown. After an update, the same tests run again. But played back in real time, even the old version gives a slightly different result on every run, so it stays unclear what the update changed.</p>
+  <p class="sub">RobustLoop takes the compiled ROS 2 program as it is, <b>without its source code</b>, plays the sensor data on its own clock so that runs repeat, grows each timing fault until harm begins, and runs the same faults on a new version of the program to compare the two.</p>
+  <p class="scope0">So far shown on one program: robot_localization, a widely used open-source ROS 2 package, with simulated sensor data. On updates so far: one setting change turned 10 of 76 test faults from harmful to harmless at a fixed fault size.</p>
+  <nav class="toc" aria-label="Sections"><a href="#cx-h"><i>1</i>Today, and with RobustLoop</a><a href="#io-h"><i>2</i>Method</a></nav>
+
+ <section aria-labelledby="cx-h" class="cx">
+<h2 class="sech" id="cx-h">Fault tests today, and with RobustLoop</h2>
+<p class="secsub">Each row: a known property of ROS 2 programs and their tests, and what RobustLoop does with it. Select a point for more.</p>
+<div aria-hidden="true" class="cxhead"><span>Fault tests today</span><span></span><span>With RobustLoop</span></div>
+<div class="cxr">
+<button aria-controls="cxd-t1" aria-expanded="false" class="cxb today" data-k="t1"><span class="n">1</span><h3>Seeing inside a program takes its source code</h3><p>A compiled ROS 2 program shows its inputs and outputs from outside.</p><i aria-hidden="true" class="pl"></i></button>
+<div aria-hidden="true" class="ar"></div>
+<button aria-controls="cxd-r1" aria-expanded="false" class="cxb rl" data-k="r1"><span class="n">1</span><h3>The compiled program is tested as it is, from outside</h3><p>No source code and no rebuild; the program file is checked by hash.</p><i aria-hidden="true" class="pl"></i></button>
+<div class="cxd dsec" data-k="t1" data-tone="grey" hidden="" id="cxd-t1">
+<div class="minis">
+<div class="mini"><b>Testing from inside</b><div class="steps"><span class="sd2">source code</span><span class="sd2">rebuild</span><span class="sd2">test</span></div><p>Coverage, internal values or added log lines need the source code and a rebuild.</p></div>
+<div class="mini"><b>Same file</b><p class="mono">run 1: program file<br/>run 2: rebuilt program file</p><p>Between two test runs, a rebuilt or swapped file can slip in unnoticed.</p></div>
+</div>
+</div>
+<div class="cxd dsec" data-k="r1" data-tone="red" hidden="" id="cxd-r1">
+<p class="cap">Starting the program</p><div class="cf cf-start"><div class="cfr">
+<div class="cfl"><b>Access</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div class="steps"><span class="sd1">compiled file</span><span class="sd1">run</span><span class="sd3">outputs</span></div>
+<p>Treats the program as a closed box: it starts the compiled file as it is and judges only what comes out, position and heading.</p></div>
+</div><div class="cfr">
+<div class="cfl"><b>Same file</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<p class="mono">hash of the program file: recorded<br/>checked before and after the runs<br/><b>→ study stops if it differs</b></p>
+<p>Every result belongs to one exact program file.</p></div>
+</div><div class="cfr">
+<div class="cfl"><b>Time</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<p class="mono">use_sim_time: true<br/><b>→ program follows RobustLoop's clock</b></p>
+<p>The standard ROS 2 switch for simulated time. Nothing in the program changes; its settings file is loaded as it is.</p></div>
+</div></div><div class="gives"><span>What this gives</span><p>The program is tested as it is, also when its source code stays with its owner.</p></div><p class="lvl"><b>Measured:</b> the program ran unchanged in every study, checked by hash.</p>
+</div>
+</div>
+<div class="cxr">
+<button aria-controls="cxd-t2" aria-expanded="false" class="cxb today" data-k="t2"><span class="n">2</span><h3>Played back in real time, two runs of the same test differ</h3><p>A ROS 2 program acts when its clock moves and its executor picks up messages.</p><i aria-hidden="true" class="pl"></i></button>
+<div aria-hidden="true" class="ar"></div>
+<button aria-controls="cxd-r2" aria-expanded="false" class="cxb rl" data-k="r2"><span class="n">2</span><h3>On RobustLoop's clock, two runs of the same test repeat</h3><p>RobustLoop moves the clock and fixes the order of the messages.</p><i aria-hidden="true" class="pl"></i></button>
+<div class="cxd dsec" data-k="t2" data-tone="grey" hidden="" id="cxd-t2">
+<div class="minis">
+<div class="mini"><b>Clock</b>
+<div class="mrow"><span>run 1</span><div class="trk"><i style="left:8%"></i><i style="left:33%"></i><i style="left:58%"></i><i style="left:83%"></i><b style="left:13%"></b><b style="left:41%"></b><b style="left:62%"></b><b style="left:90%"></b></div></div>
+<div class="mrow"><span>run 2</span><div class="trk"><i style="left:8%"></i><i style="left:33%"></i><i style="left:58%"></i><i style="left:83%"></i><b style="left:16%"></b><b style="left:36%"></b><b style="left:67%"></b><b style="left:87%"></b></div></div>
+<p class="key2"><i class="k1"></i>sent <i class="k2"></i>handled</p>
+<p>With <code>use_sim_time: false</code> the program follows the machine's clock and handles each message whenever the processor gets to it.</p></div>
+<div class="mini"><b>Same timestamp</b>
+<div class="seqs"><span>run 1</span><em class="m-imu">IMU</em><em class="m-wh">wheel</em></div>
+<div class="seqs"><span>run 2</span><em class="m-wh">wheel</em><em class="m-imu">IMU</em></div>
+<p>Two messages with the same timestamp wait together; the executor takes either one first.</p></div>
+<div class="mini"><b>Input queue</b>
+<div class="q"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><u></u><u></u><span>2 dropped</span></div>
+<p>An input keeps the last 10 messages by default; when more pile up, the oldest are dropped.</p></div>
+<div class="mini"><b>Timer</b>
+<p class="mono">clock stops at 0.100 000 000 s<br/>timer due at 0.100 000 000 s</p>
+<p>A timer due exactly where the clock stops fires only once the clock moves on: in this window or the next.</p></div>
+</div>
+<p class="srcnote">Seen in RobustLoop's earlier replays; replay nondeterminism in ROS 2 is also reported by RSLCPP (arXiv 2601.07052).</p>
+</div>
+<div class="cxd dsec" data-k="r2" data-tone="red" hidden="" id="cxd-r2">
+<p class="cap" style="margin-top:22px">Four parts of the playback</p><div class="cf">
+<div class="cfr">
+<div class="cfl"><b>1 · Clock</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div class="steps"><span class="sd1">send window</span><span class="sd2">wait for outputs</span><span class="sd3">move clock</span><span class="sd1">send window</span><span class="sd2">wait</span><span class="sd3">move</span></div>
+<p>The program runs on RobustLoop's clock, and that clock stands still until RobustLoop moves it. It sends one window of messages, waits until the program has answered, then moves the clock on. A slow or busy machine makes the run take longer, but does not change what the program sees.</p></div>
+</div>
+<div class="cfr">
+<div class="cfl"><b>2 · Same timestamp</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div class="seqs"><span>every run</span><em class="m-imu">IMU</em><em class="m-ps">20 ms</em><em class="m-wh">wheel</em></div>
+<p>The IMU messages go out first, then a 20 ms pause, then the wheel messages. The IMU messages have been taken before the wheel messages arrive, so the order is the same on every run.</p></div>
+</div>
+<div class="cfr">
+<div class="cfl"><b>3 · Input queue</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div class="q"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><span>none dropped</span></div>
+<p>At most 5 messages per input between two clock steps, half of what the queue holds. Nothing is dropped.</p></div>
+</div>
+<div class="cfr">
+<div class="cfl"><b>4 · Timer</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<p class="mono">clock stops at 0.100 000 001 s<br/>timer due at 0.100 000 000 s<br/><b>→ fires in this window</b></p>
+<p>After each window the clock moves 1 ns further, so a timer due at that moment always fires in the same window.</p></div>
+</div>
+</div><p class="net"><b>Safety net:</b> after every window, RobustLoop checks when the outputs came. A window that still comes out late gets 300 ms to settle; a run that falls out of step is run again.</p><p class="cap" style="margin-top:24px">In the example: the scenario with the lowest harm limit for lost IMU data</p><div class="exmeas"><span>Measured in the example</span><p>The program's heading at every output of the drive without faults: the twin, the reference for every later run.</p></div><p class="lead2">The drive of the example, still without faults, played on RobustLoop's clock, window by window.</p><div aria-label="Schematic timeline: in each window IMU messages, a 20 ms pause, a wheel message, then the clock moves on; at the end the twin" class="tl" role="img">
+<div class="wn"><span class="wl">window 1</span><div class="win"><span class="imu">IMU ×5</span><span class="ps">20 ms</span><span class="wh">wheel</span><span class="ck">+1 ns</span></div><span class="wo">outputs recorded</span></div>
+<div class="wn"><span class="wl">window 2</span><div class="win"><span class="imu">IMU ×5</span><span class="ps">20 ms</span><span class="wh">wheel</span><span class="ck">+1 ns</span></div><span class="wo">outputs recorded</span></div>
+<div class="wn more">… to the end of the drive</div>
+<div class="twin"><b>Twin</b><span>the program's heading over the whole drive without faults; every later run is compared with it</span></div>
+</div><div class="axis"><span>RobustLoop's clock</span></div><div class="vis" id="g2"></div><div class="gives"><span>What this gives</span><p>Runs of the same test repeat, so a failure can be replayed and a result belongs to the program, not to the test.</p></div><p class="lvl"><b>Measured on other tests:</b> across four machines, 1,239 runs repeated in heading to 0.0000016°; with the fixed message order, 55 of 60 repeat pairs were identical in every value (one machine, 20 test cases).</p>
+</div>
+</div>
+<div class="cxr">
+<button aria-controls="cxd-t3" aria-expanded="false" class="cxb today" data-k="t3"><span class="n">3</span><h3>A fault test reports pass or fail at one size</h3><p>Where between a passing and a failing size the limit lies is not part of the result.</p><i aria-hidden="true" class="pl"></i></button>
+<div aria-hidden="true" class="ar"></div>
+<button aria-controls="cxd-r3" aria-expanded="false" class="cxb rl" data-k="r3"><span class="n">3</span><h3>Each fault grows until harm begins</h3><p>The result is the size at which harm begins, not pass or fail.</p><i aria-hidden="true" class="pl"></i></button>
+<div class="cxd dsec" data-k="t3" data-tone="grey" hidden="" id="cxd-t3">
+<div class="minis">
+<div class="mini"><b>One test per size</b><div class="seqs"><span>test case</span><em class="m-wh">40 ms</em><em class="m-ps">fail</em></div><p>Another size means another test case.</p></div>
+<div class="mini"><b>Pass and fail</b><p class="mono">40 ms: fail<br/>20 ms: pass</p><p>Two results bracket the limit but do not find it.</p></div>
+<div class="mini"><b>Rule per test</b><p class="mono">test A: own pass rule<br/>test B: own pass rule</p><p>Each test carries its own rule for pass and fail.</p></div>
+</div>
+</div>
+<div class="cxd dsec" data-k="r3" data-tone="red" hidden="" id="cxd-r3">
+<p class="cap">What RobustLoop does about it</p><div class="cf">
+<div class="cfr">
+<div class="cfl"><b>1 · Fault size</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div class="seqs"><span>one drive</span><em class="m-imu">20</em><em class="m-imu">25</em><em class="m-imu">27</em><em class="m-imu">30</em><em class="m-imu">40 ms</em></div>
+<p>The fault is a setting with a size. RobustLoop makes every size from the same drive.</p></div>
+</div>
+<div class="cfr">
+<div class="cfl"><b>2 · Finding the limit</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<div aria-label="Range narrowing from 20 to 40 ms down to 27 ms" class="rng" role="img">
+<div class="rr"><div class="rt"><i style="left:25%;width:25%"></i></div><span>20–40</span></div>
+<div class="rr"><div class="rt"><i style="left:25%;width:12.5%"></i></div><span>20–30</span></div>
+<div class="rr"><div class="rt"><i style="left:31.25%;width:6.25%"></i></div><span>25–30</span></div>
+<div class="rr"><div class="rt"><i class="pt1" style="left:34%"></i></div><span>27 ms</span></div>
+</div>
+<p>Like a binary search: each round halves the range between a harmless and a harmful size, until the limit is found. Ranges shown are schematic.</p></div>
+</div>
+<div class="cfr">
+<div class="cfl"><b>3 · What counts as harm</b></div>
+<div class="aft"><span class="t">RobustLoop</span>
+<p class="mono">harm = heading error against the twin<br/><b>→ harmful above the team's limit, here 0.5°</b></p>
+<p>One rule for every run and every size.</p></div>
+</div>
+</div><p class="cap" style="margin-top:24px">In the example: the scenario with the lowest harm limit for lost IMU data</p><div class="exmeas"><span>Measured in the example</span><p>For each gap length, the heading error of the run against the twin. The limit is the gap length at which this error first passes 0.5°: here 27 ms.</p></div><div class="exl">
+<p class="cap">Gap length, narrowed down step by step</p>
+<p class="lead2">About 240 gaps are cut into the IMU data; the wheel data stays complete. Each length is played on RobustLoop's clock and compared with the twin.</p>
+<div aria-label="Schematic narrowing: 40 ms harm above 0.5 degrees, 20 ms below, 30 ms above, 25 ms below, 27 ms limit" class="ladder" role="img">
+<div class="lr"><span class="ln">40 ms</span><div class="rule"><i style="width:50%"></i></div><span class="vd up">above 0.5°</span></div>
+<div class="lr"><span class="ln">20 ms</span><div class="rule"><i style="width:25%"></i></div><span class="vd">below</span></div>
+<div class="lr"><span class="ln">30 ms</span><div class="rule"><i style="width:37.5%"></i></div><span class="vd up">above 0.5°</span></div>
+<div class="lr"><span class="ln">25 ms</span><div class="rule"><i style="width:31.25%"></i></div><span class="vd">below</span></div>
+<div class="lr lim"><span class="ln">27 ms</span><div class="rule"><i style="width:34%"></i></div><span class="vd up">limit</span></div>
+</div>
+<p class="sm">Schematic order of lengths; the limit of 27 ms is measured.</p>
+</div><div class="s3r">
+<div class="res3">
+<p class="cap">Harm limit of the example</p>
+<p class="bignum">27 ms</p>
+<p class="sm2">per gap, about 5 missing IMU messages</p>
+<p class="cap" style="margin-top:18px">All 9 scenarios with lost IMU data</p>
+<div class="vis env" id="env"></div>
+</div>
+</div><div class="gives"><span>What this gives</span><p>The fault size at which harm begins, for each fault: here 27 ms of missing IMU data.</p></div><p class="lvl"><b>Measured:</b> limits of 27 to 72 ms in 5 of 9 scenarios; no harm up to 80 ms, the longest gap tested, in 4. These limits were measured before the fixed message order was added.</p>
+</div>
+</div>
+
+</section>
+<section aria-labelledby="io-h" class="io2">
+<h2 class="sech" id="io-h">Method</h2>
+<p class="secsub">What a team hands over, what RobustLoop does with it, and what the team gets back.</p>
+<div class="flow">
+<section aria-labelledby="s1" class="step">
+<h2 id="s1">From the team</h2>
+<ul>
+<li>The compiled ROS 2 program with its settings, as it runs today</li>
+<li>Sensor data of a drive, as timed messages</li>
+<li>A limit for what counts as harm</li>
+</ul>
+</section>
+<div aria-hidden="true" class="ar"></div>
+<section aria-labelledby="s2" class="step rl">
+<h2 id="s2">RobustLoop</h2>
+<ul>
+<li>Controls clock and message order, so that a run repeats</li>
+<li>Adds faults of growing size: late, lost or mistimed messages</li>
+<li>Compares every run with the same drive without faults</li>
+</ul>
+</section>
+<div aria-hidden="true" class="ar"></div>
+<section aria-labelledby="s3" class="step">
+<h2 id="s3">Back to the team</h2>
+<ul>
+<li>Failing runs that can be replayed</li>
+<li>For each fault: the size at which harm begins</li>
+<li>For each update: which faults turn harmful or harmless at a fixed fault size</li>
+
+</ul>
+</section>
+</div>
+</section>
+  <p class="not"><b>Not needed:</b> the program's source code, or any change to the program.</p>
+
+  <section class="closing" aria-label="Where RobustLoop stands">
+    <p>So far, RobustLoop has run on one open-source ROS 2 program, robot_localization, with simulated sensor data. There it runs the compiled program unchanged, repeats a test value for value in 55 of 60 pairs, measures the size at which a timing fault starts to harm, and shows at fixed fault sizes which faults an update turns harmful or harmless.</p>
+    <p>Two observations from these runs point to an aim. Where the old version's run never passed through the code a setting change alters, the new version gave the same heading in 40 of 42 test faults; the other 2 differed only in the timing of one output. And the verdicts that frequency and prediction settings changed all belonged to faults with harm just above the limit, between 0.56° and 0.63°. Both were read after the results, on the faults used to develop the rules.</p>
+    <p>The aim is therefore to tell from the old version's runs alone, for each fault and size, whether an update can change its harm, its verdict or its harm limit: from whether the fault passes through the changed code, and how far its harm lies from the limit. Only those faults would then run again. This can be tested now that runs repeat, because a small difference near a limit no longer comes from the playback.</p>
+    <p>Three steps lead there. In progress: a second, differently built ROS 2 program, the Madgwick filter of imu_tools, to measure whether the method carries over; the clock, the message order and the input queues that RobustLoop controls belong to ROS 2 itself, not to the program tested so far. Then the search for the harm limit under updates that can act on the faults, to see whether and how far limits move. Then all timing fault types and a second filter, so that both signs are tested on faults that played no part in finding them.</p>
+  </section>
+
+</div></div>
+
+<footer class="band" id="contact"><div class="wrap contact">
+  <p><b>Christina Jacob</b> · University of Bonn</p>
+  <p>christina.jacob.ms@gmail.com · <a href="https://www.linkedin.com/in/christina-jacob-71a3b2425">LinkedIn</a></p>
+</div></footer>
+
+<script>
+{
+  const cells = (spec) => spec.map(([n, c]) => Array.from({length: n}, () => `<i class="${c}"></i>`).join('')).join('');
+  const maxMs = 80;
+  const env = [27.2, 37.2, 41.9, 66.9, 71.9, null, null, null, null];
+  document.getElementById('env').innerHTML = env.map(ms => {
+    const x = ms === null ? 100 : ms / maxMs * 100;
+    return `<div class="r"><div class="tr"><div class="dot${ms === null ? ' none' : ''}" style="left:${x}%"></div></div><span>${ms === null ? 'none' : Math.round(ms) + ' ms'}</span></div>`;
+  }).join('');
+
+  const tabs = document.querySelectorAll('.tabs [data-s]');
+  const stages = document.querySelectorAll('.stage');
+  const showS = (n, fromUser) => {
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.s === String(n))));
+    stages.forEach(s => { s.hidden = s.dataset.s !== String(n); });
+    if (fromUser && window.innerWidth < 900) document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  tabs.forEach(t => t.addEventListener('click', () => showS(t.dataset.s, false)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showS(b.dataset.go, true)));
+
+  const g2el = document.getElementById('g2');
+  if (g2el) g2el.innerHTML = [['default', 17, 3], ['logging build', 18, 2], ['reject 2σ', 20, 0]]
+    .map(([l, s, d]) => `<div class="gl"><span>${l}</span><div class="g">${cells([[s, 's'], [d, '']])}</div></div>`).join('');
+  const cxb = document.querySelectorAll('.cxb');
+  const cxd = document.querySelectorAll('.cxd');
+  let openK = null;
+  cxb.forEach(btn => btn.addEventListener('click', () => {
+    openK = openK === btn.dataset.k ? null : btn.dataset.k;
+    cxb.forEach(x => x.setAttribute('aria-expanded', String(x.dataset.k === openK)));
+    cxd.forEach(d => { d.hidden = d.dataset.k !== openK; });
+    if (openK) document.getElementById('cxd-' + openK).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+  document.querySelectorAll('.psb').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  }));
+}
+</script>
+</body>
+</html>
