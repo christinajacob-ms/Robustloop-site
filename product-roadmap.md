@@ -103,4 +103,4 @@ Exit evidence:
 
 ## Funding alignment
 
-The roadmap is aligned with an indicative €170,000, 18-month equity pre-seed plan. The budget is provisional and depends on incorporation jurisdiction, partner access and the actual cost of external engineering support. It is not a commitment that all milestones can be completed irrespective of those dependencies.
+The roadmap is aligned with an indicative €170,000 target in grant funding and other non-dilutive support over 18 months. The funding plan is intended for grant providers, foundations, public innovation programmes and other supporters; it does not involve offering company shares. The budget is provisional and depends on incorporation jurisdiction, partner access and the actual cost of external engineering support. It is not a commitment that all milestones can be completed irrespective of those dependencies.
