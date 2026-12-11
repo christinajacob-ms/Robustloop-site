@@ -1,4 +1,4 @@
-# RobustLoop — Investor Brief
+# RobustLoop — Funding & Support Brief
 
 **Timing-fault analysis for sensor-driven software**  
 Christina Jacob · Solo founder · December 2026
@@ -47,7 +47,9 @@ The plan depends on access to partner software, sensor logs and engineering time
 
 ## Funding plan
 
-**Indicative target: €170,000 equity pre-seed for 18 months.**
+**Indicative target: €170,000 in grant funding and other non-dilutive support over 18 months.**
+
+RobustLoop is seeking support from grant providers, foundations, public innovation programmes, awards and other mission-aligned funders. This is not a request for equity investment. No company shares or ownership stake are being offered.
 
 | Planned use | Amount |
 |---|---:|
@@ -58,12 +60,12 @@ The plan depends on access to partner software, sensor logs and engineering time
 | Legal and administration | €10,000 |
 | Cloud and software | €5,000 |
 | Travel and customer validation | €7,000 |
-| Fundraising and administration | €3,000 |
+| Grant applications and administration | €3,000 |
 | Contingency | €10,000 |
 | Liquidity reserve | €17,000 |
 | **Total** | **€170,000** |
 
-This is a working budget, not a confirmed financing requirement, valuation or fixed investment offer. The incorporation country is undecided; founder costs and payroll assumptions must be checked against the selected jurisdiction before fundraising terms are finalised. No equity percentage is being offered in this brief.
+This is a provisional funding budget, not a confirmed financing requirement or company valuation. The incorporation country is undecided; founder costs and payroll assumptions must be checked against the selected jurisdiction. The funding strategy is non-dilutive: grants and support funding, not investment in exchange for shares.
 
 ## Key milestones
 
