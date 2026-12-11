@@ -38,8 +38,8 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     <div class="hero-grid">
       <div>
         <div class="eyebrow kicker">Timing fault reliability for robotics</div>
-        <h1>Find where sensor timing faults change <em>software behaviour.</em></h1>
-        <p class="hero-copy">RobustLoop measures how delayed or missing sensor messages affect the outputs of a specific software program. It is designed to add focused timing-fault analysis to the robotics tools teams already use — not replace their simulators or testing infrastructure.</p>
+        <h1>Measure how sensor timing faults change <em>software behaviour.</em></h1>
+        <p class="hero-copy">RobustLoop measures how delayed or missing sensor messages affect the outputs of a specific robotics program. It gives engineering teams a precise way to identify when timing faults begin to matter, how their effects develop and which scenarios deserve attention.</p>
         <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Discuss a data pilot <span class="arrow">↗</span></a></div>
         <p class="hero-note">EARLY TECHNICAL VALIDATION · ONE ROS 2 PROGRAM DEMONSTRATED</p>
       </div>
@@ -64,7 +64,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     <div class="problem-cards">
       <article class="problem-card"><div class="num mono">01 — TIMING</div><h3>The same delay can have different effects.</h3><p>A gap during a turn can affect the output differently from a gap before the turn begins.</p></article>
       <article class="problem-card"><div class="num mono">02 — SOFTWARE</div><h3>Every program responds differently.</h3><p>Fault impact depends on the program, its settings, sensor inputs and the operating scenario.</p></article>
-      <article class="problem-card"><div class="num mono">03 — TESTING</div><h3>Chosen tests leave questions open.</h3><p>Existing simulators and test systems create scenarios. RobustLoop focuses on a narrower question: how does the timing and placement of a sensor fault change this program's output?</p></article>
+      <article class="problem-card"><div class="num mono">03 — TESTING</div><h3>Timing effects depend on the exact scenario.</h3><p>RobustLoop measures how the timing and placement of a sensor fault change the output of the program being tested.</p></article>
       <article class="problem-card"><div class="num mono">04 — PRIORITY</div><h3>Severity is only part of the picture.</h3><p>A useful priority also needs to account for how often a scenario occurs on the real machine.</p></article>
     </div>
   </div>
@@ -72,7 +72,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section method" id="approach">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>Measure the effect before deciding what to fix.</h2></div><p>RobustLoop is being built as a focused analysis layer alongside existing robotics and simulation infrastructure. It aims to turn timing-fault behaviour into evidence teams can compare.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>Measure the effect before deciding what to fix.</h2></div><p>RobustLoop adds a focused measurement step to robotics development: controlled timing faults, repeatable program runs and direct comparison of software outputs.</p></div>
     <div class="steps">
       <article class="step"><div class="stepno">STEP 01</div><h3>Run the program unchanged</h3><p>Use the compiled program and its settings. RobustLoop controls the clock and message order for repeatable runs.</p><span class="stepstate">Demonstrated</span></article>
       <article class="step"><div class="stepno">STEP 02</div><h3>Inject timing faults</h3><p>Replay sensor data while introducing lost or late messages in defined scenarios and at different durations.</p><span class="stepstate">Demonstrated</span></article>
@@ -84,12 +84,12 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section fit" id="fit">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">03 / Designed to fit existing workflows</div><h2>Not another simulator. A closer look at timing faults.</h2></div><p>RobustLoop is not intended to recreate worlds, generate synthetic environments or replace a team's simulation stack. It focuses on measuring how timing faults affect the software processing the data.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">03 / Designed to fit existing workflows</div><h2>A precise view of timing faults in robot software.</h2></div><p>RobustLoop focuses on one specific engineering problem: measuring how the timing and placement of sensor faults affect the software processing the data.</p></div>
     <div class="fit-grid">
-      <article class="fit-card"><div class="eyebrow kicker">EXISTING INFRASTRUCTURE</div><h3>Build the world. Generate the data. Run your tests.</h3><p>Robotics teams may already use simulators, real sensor logs, CI pipelines and internal evaluation tools. Those remain the foundation of their workflow.</p></article>
+      <article class="fit-card"><div class="eyebrow kicker">EXISTING INFRASTRUCTURE</div><h3>Build the world. Generate the data. Run your tests.</h3><p>Existing simulators, real sensor logs, CI pipelines and evaluation tools provide the scenarios and data that RobustLoop can analyse.</p></article>
       <article class="fit-card"><div class="eyebrow kicker">ROBUSTLOOP'S FOCUS</div><h3>Measure what timing faults do to the program.</h3><p>RobustLoop investigates when delayed or missing messages begin to change a program's output, how the effect develops, and which scenarios deserve further attention.</p></article>
     </div>
-    <p class="fit-note">The intended direction is to work with existing simulation outputs and real sensor logs. Integrations with external platforms are a development goal, not a capability demonstrated today.</p>
+    <p class="fit-note">RobustLoop is being developed to work with existing simulation and testing workflows, using their data as inputs for focused timing-fault analysis. External integrations will be validated with partner teams.ation outputs and real sensor logs. Integrations with external platforms are a development goal, not a capability demonstrated today.</p>
   </div>
 </section>
 
