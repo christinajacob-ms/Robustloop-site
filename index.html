@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RobustLoop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a project page read by reviewers and robotics teams, plain and exact
+   IDEA a risk register reissued with every software release: scenarios ranked by risk and by how often they occur
+   PICTURE the measured risk list in classes, each scenario with its harm at seven gap lengths as a strip of shaded cells
+   COLOUR white ground, stone band, black ink, brick red for harm in five shades and one full brick band for the results
+   TYPE Schibsted Grotesk 800 for titles and figures, Schibsted Grotesk 400/500 for text
+   LAYOUT title across the top, the lists beneath it; phone: title, list 1, list 2, fix first, the rest stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--stone:light-dark(#e9e5de,#211e1a);--soft:light-dark(#f3f0eb,#1b1916);--ink:light-dark(#151311,#ede9e3);--quiet:light-dark(#5b554e,#a8a197);--rule:light-dark(#d2ccc3,#3a352f);--brick:light-dark(#c8371e,#ec6a50);--onbrick:light-dark(#ffffff,#141210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--brick);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+h2{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+.lead2{font-size:17px;color:var(--quiet);margin:10px 0 0;max-width:44em}
+.tag{display:inline-block;font-size:13px;font-weight:700;line-height:1.4;border:1.5px dashed var(--brick);color:var(--brick);padding:0 6px;white-space:nowrap}
+.cap{font-size:14px;color:var(--quiet);margin:12px 0 0;max-width:62em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--stone)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:clamp(22px,3vw,40px)}
+.brand{font-weight:800;font-size:21px;text-decoration:none;letter-spacing:-.01em}
+.ctop{position:relative;font-size:15px;line-height:1.45}
+.cbtn{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);padding:0 0 2px;cursor:pointer}
+.cbtn[aria-expanded=true]{color:var(--brick);border-color:var(--brick)}
+.cbtn:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+.cinfo{position:absolute;right:0;top:calc(100% + 8px);z-index:5;background:var(--bg);border-top:3px solid var(--brick);padding:10px 14px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.cinfo p{margin:0}.cinfo p+p{margin-top:4px}
+h1{font-size:clamp(32px,4.2vw,52px);font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:0;max-width:19em;text-wrap:balance}
+.sub{font-size:clamp(18px,1.8vw,21px);font-weight:500;margin:12px 0 0;max-width:44em;line-height:1.45}
+.lede{font-size:16px;color:var(--quiet);margin:14px 0 0;max-width:46em}
+.lede b{font-weight:700}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:clamp(24px,3vw,36px)}
+.hl,.l2,.fix{background:var(--bg);padding:clamp(14px,2vw,24px)}
+.hl{grid-column:1/-1}
+.hlt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;margin-bottom:10px}
+.hlt b{font-size:18px}
+.hlt > span{font-size:14px;color:var(--quiet)}
+.ln{display:inline-block;font-size:13px;font-weight:800;color:var(--onbrick);background:var(--brick);padding:0 6px;margin-right:8px;vertical-align:2px}
+.hr{display:grid;grid-template-columns:28px minmax(170px,1fr) 96px minmax(266px,1.25fr) 66px 92px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.hr.head{border-top:0;padding:0 0 6px;font-size:13px;font-weight:700;color:var(--quiet);align-items:end;line-height:1.25}
+.cls{font-size:12px;font-weight:700;color:var(--quiet);padding:10px 0 2px 40px;border-top:1px solid var(--rule)}
+.cls:first-of-type{border-top:0;padding-top:4px}
+.rk{font-weight:800;font-size:15px;color:var(--quiet);text-align:right}
+.hr .rk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--onbrick);font-size:15px;text-align:center}
+.dir{font-size:14px;font-weight:700;color:var(--brick);margin:0 0 6px}
+.exl{display:inline-block;background:var(--brick);color:var(--onbrick);padding:0 6px;margin-right:4px}
+.pd b{display:block;font-size:15px;font-weight:500;line-height:1.25}
+.pd span{display:block;font-size:13px;color:var(--quiet)}
+.sk svg{display:block;width:96px;height:30px}
+.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cells span{height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cells span.h0{background:var(--soft);color:var(--quiet);font-weight:400}
+.cells span.h1{background:color-mix(in srgb,var(--brick) 18%,var(--bg))}
+.cells span.h2{background:color-mix(in srgb,var(--brick) 36%,var(--bg))}
+.cells span.h3{background:color-mix(in srgb,var(--brick) 58%,var(--bg));color:var(--onbrick)}
+.cells span.h4{background:color-mix(in srgb,var(--brick) 80%,var(--bg));color:var(--onbrick)}
+.cells span.h5{background:var(--brick);color:var(--onbrick)}
+.cells.lab span{height:auto;background:none;font-size:12px;font-weight:700;color:var(--quiet)}
+.v{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v.none{font-weight:400;color:var(--quiet);font-size:13px;white-space:normal;line-height:1.25}
+.ml2{display:none}
+.mlab{display:none;font-size:12px;font-weight:700;color:var(--quiet);padding-left:38px;margin-bottom:4px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--quiet)}
+.key i{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:5px}
+.l2{display:flex;flex-direction:column;outline:2px dashed var(--brick);outline-offset:-2px}
+.l2 .ln{background:none;color:var(--brick);border:1.5px dashed var(--brick)}
+.slots{list-style:none;margin:0;padding:0;flex:1;display:grid;grid-auto-rows:minmax(30px,1fr)}
+.slots li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--rule)}
+.slots .rk{font-size:15px}
+.slots i{display:block;height:14px;border:1.5px dashed var(--rule)}
+.fix{outline:2px dashed var(--brick);outline-offset:-2px}
+.rec{margin:0;font-size:16px}
+.l1d{margin:0 0 12px;max-width:52em}
+@media(max-width:760px){.lists{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.hr{grid-template-columns:26px minmax(0,1fr) 96px;grid-template-areas:"rk pd sk" "rk cl cl" "rk vv vv";row-gap:6px}
+.hr.head{display:none}
+.rk{grid-area:rk;align-self:start;padding-top:2px}.pd{grid-area:pd}.sk{grid-area:sk}.hr .cells{grid-area:cl}
+.mlab{display:block}.vv{grid-area:vv;display:flex;gap:16px}.ml2{display:inline;font-weight:400;color:var(--quiet)}
+.slots .rk{grid-area:auto;align-self:center;padding-top:0}
+}
+@media(min-width:761px){.vv{display:contents}}
+</style>
+<header class="band hero">
+<div class="wrap">
+  <div class="top"><a class="brand" href="#">RobustLoop</a><div class="ctop"><button class="cbtn" type="button" aria-expanded="false" aria-controls="cinfo">Contact</button><div class="cinfo" id="cinfo" hidden><p><b>Christina Jacob</b> · University of Bonn</p><p><a href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop">christina.jacob.ms@gmail.com</a> · <a href="https://www.linkedin.com/in/christina-jacob-71a3b2425">LinkedIn</a></p></div></div></div>
+  <h1>When are timing faults most likely to make sensor-driven software go wrong?</h1>
+  <p class="lede">Software in robots, drones or vehicles acts on sensor data. Whether a late or missing message throws it off depends on the scenario: where in the machine's motion the faults fall. Tests and fault injection check the scenarios someone chose, and every update can change which ones are dangerous.</p>
+  <p class="sub">With every update, RobustLoop runs the compiled program through timing fault scenarios and measures how early and how severely each one harms it. Weighed by how often each occurs on the team's machines, this gives the risk: how often per hour of operation a scenario pushes the program's output past a level of harm.</p>
+
+  <div class="lists">
+    <div class="hl" id="list1" role="figure" aria-labelledby="hl-t">
+      <div class="hlt"><b id="hl-t"><span class="ln">List 1</span>From most to least harmful</b></div>
+      <p class="rec l1d">How early and how severely each scenario harms what the program puts out, from runs of the compiled program. The output depends on the program, the faults can be lost or late messages.</p>
+      <div class="key" aria-label="Shades of heading error in degrees"><span>Heading error:</span><span><i style="background:var(--soft)"></i>below 0.5°</span><span><i style="background:color-mix(in srgb,var(--brick) 18%,var(--bg))"></i>0.5–1°</span><span><i style="background:color-mix(in srgb,var(--brick) 36%,var(--bg))"></i>1–2°</span><span><i style="background:color-mix(in srgb,var(--brick) 58%,var(--bg))"></i>2–5°</span><span><i style="background:color-mix(in srgb,var(--brick) 80%,var(--bg))"></i>5–10°</span><span><i style="background:var(--brick)"></i>above 10°</span></div>
+      <p class="dir"><span class="exl">Example, measured:</span> robot_localization, single gaps in the IMU data. Ranked from 1, the most harmful, downwards.</p>
+      <div class="mlab" aria-hidden="true"><span>Heading error at a gap of … ms</span><div class="cells lab"><span>10</span><span>20</span><span>40</span><span>80</span><span>160</span><span>320</span><span>640</span></div></div>
+      <div id="hl"><div class="hr head"><span>Rank</span><span>Scenario</span><span>Rotation rate, gap starts at the line</span><div><div>Heading error at a gap of … ms</div><div class="cells lab"><span>10</span><span>20</span><span>40</span><span>80</span><span>160</span><span>320</span><span>640</span></div></div><span>Error<br>above 0.5° from</span><span>Error<br>above 2° from</span></div></div>
+      <p class="cap">Classes by the gap at which the heading error passes 2°, an example level; ordered within a class by where it passes 0.5°. Simulated drives, IMU as the only source of rotation; 6 of 20 measured scenarios.</p>
+    </div>
+    <div class="l2" id="list2" role="figure" aria-labelledby="l2-t">
+      <div class="hlt"><b id="l2-t"><span class="ln">List 2</span>From most to least frequent</b><span class="tag">not built yet</span></div>
+      
+      <p class="rec">How often each scenario occurs on the team's machines, and how large its faults were, from its logs.</p>
+    </div>
+    <div class="fix" id="rec">
+      <div class="hlt"><b>Recommendation: which scenarios to fix first</b><span class="tag">not built yet</span></div>
+      <p class="rec">Each fault in the logs gets its harm from list 1. Counted per scenario, this gives how often per hour each scenario passes each level of harm, and the order follows from it, the team's dangerous level first.</p>
+    </div>
+  </div>
+</div>
+</header>
+
+<style>
+.lband{padding-top:clamp(22px,3vw,36px);padding-bottom:clamp(22px,3vw,36px)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;margin-top:14px;list-style:none;padding:0}
+.flow li{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.flow li span{padding:6px 12px;background:var(--soft)}
+.flow li.on span{background:var(--brick);color:var(--onbrick)}
+.flow li.todo span{background:none;outline:2px dashed var(--brick);outline-offset:-2px}
+.flow li+li::before{content:"→";color:var(--brick);font-weight:800}
+.flow li.back span{background:none;color:var(--brick);padding-left:0}
+</style>
+<section class="band lband" aria-labelledby="loop-h">
+<div class="wrap">
+  <h2 id="loop-h">With every update, the lists are made again</h2>
+  <ol class="flow">
+    <li><span>Update</span></li><li><span>Runs</span></li><li class="on"><span>List 1</span></li><li class="todo"><span>List 2</span></li><li class="todo"><span>Recommendation</span></li><li class="back"><span>next update</span></li>
+  </ol>
+  <p class="lead2">An update can move a scenario up the list without any test failing. Dashed: not built yet.</p>
+</div>
+</section>
+
+<style>
+.facts{background:var(--brick);color:var(--onbrick)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:clamp(18px,3vw,40px)}
+.fn{font-size:clamp(36px,4.2vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.ft{font-size:18px;font-weight:700;margin:12px 0 4px}
+.fd{font-size:15px;margin:0;opacity:.9}
+.facts h2{margin-bottom:clamp(18px,2.5vw,28px)}
+</style>
+<section class="band facts" aria-labelledby="facts-h">
+<div class="wrap">
+  <h2 id="facts-h">What it has shown so far</h2>
+  <div class="fg">
+    <div><div class="fn">55 of 60</div><p class="ft">Same test, same result</p><p class="fd">Pairs of repeated runs with outputs identical in every value, because RobustLoop controls the clock and the order of the messages.</p></div>
+    <div><div class="fn">3.7° at once</div><p class="ft">Early is not the same as severe</p><p class="fd">A gap at the start of a turn harms from 15 ms on, at first mildly. A gap 200 ms before the turn harms only from 197 ms, but then at once by 3.7°.</p></div>
+    <div><div class="fn">9 of 10</div><p class="ft">Limits estimated before running</p><p class="fd">RobustLoop worked out what decides harm for this program and estimated, before running them, where 9 of 10 new scenarios start to harm.</p></div>
+  </div>
+</div>
+</section>
+
+<style>
+.how .hh,.how .hw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr) minmax(0,.95fr);gap:0 24px}
+.hh{font-size:14px;font-weight:700;color:var(--quiet);padding-bottom:8px;margin-top:clamp(20px,3vw,32px)}
+.hh span:nth-child(2){color:var(--brick)}
+.hw{border-top:2px solid var(--ink);padding:16px 0}
+.hw:last-of-type{border-bottom:2px solid var(--ink)}
+.hw .in{font-size:17px;font-weight:700;line-height:1.3}
+.tl+.tl{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.tl b{display:block;font-size:16px;color:var(--brick)}
+.tl b .tag{margin-left:6px}
+.tl p{margin:2px 0 0;font-size:15px}
+.pts{margin:4px 0 0;padding-left:18px;font-size:15px}.pts li+li{margin-top:3px}
+.hw .out{font-size:16px;font-weight:500}
+.hw.todo .in,.hw.todo .out{color:var(--quiet)}
+.hw.todo{border-top-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chips span{font-size:13px;font-weight:700;border:1.5px solid var(--ink);padding:1px 7px}
+.chips span:last-child{border-color:var(--brick);color:var(--brick)}
+.tk{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;align-items:center;margin-top:8px;font-size:13px;color:var(--quiet);max-width:470px}
+.tk div{display:flex;gap:2px;height:12px}
+.tk i{flex:1;background:var(--ink)}
+.tk i.g{background:none;border-bottom:2px solid var(--brick)}
+.ml{display:none;font-size:13px;font-weight:700;color:var(--quiet);margin-bottom:4px}
+@media(max-width:760px){.how .hh{display:none}.how .hw{grid-template-columns:minmax(0,1fr);gap:10px}.ml{display:block}}
+</style>
+<section class="band how" aria-labelledby="how-h">
+<div class="wrap">
+  <h2 id="how-h">What RobustLoop does with what a team hands over</h2>
+  <div class="hh" aria-hidden="true"><span>From the team</span><span>RobustLoop's tools</span><span>What comes of it</span></div>
+  <div class="hw"><div class="in"><span class="ml">From the team</span>The compiled program, with its settings</div>
+    <div><div class="tl"><b>Launcher</b><p>Starts the file unchanged, without its source code, checks its hash before and after, and runs it on RobustLoop's clock.</p><div class="chips"><span>compiled file</span><span>hash checked</span><span>RobustLoop's clock</span></div></div></div>
+    <div class="out"><span class="ml">What comes of it</span>Every result belongs to this exact file; the source code stays with the team.</div></div>
+  <div class="hw"><div class="in"><span class="ml">From the team</span>Sensor data of its drives</div>
+    <div><div class="tl"><b>Player</b><p>Plays the data so that a run repeats value for value.</p></div>
+      <div class="tl"><b>Fault generator</b><p>Sets a scenario into the data as a pattern of faults, and lets the faults grow by one factor from run to run.</p>
+        <div class="tk" role="img" aria-label="Schematic: messages as recorded, with a scenario of three gaps, and with the same gaps twice as long"><span>as recorded</span><div id="tk0"></div><span>scenario as pattern</span><div id="tk1"></div><span>faults × 2</span><div id="tk2"></div></div></div></div>
+    <div class="out"><span class="ml">What comes of it</span>Failing runs that can be replayed.</div></div>
+  <div class="hw"><div class="in"><span class="ml">From the team</span>Which output counts, and its levels of harm: what counts as harm, what as severe</div>
+    <div><div class="tl"><b>Comparison and level search</b><p>Judges each run against the same drive without faults, on the output the team named, and finds where harm passes each level.</p></div>
+      <div class="tl"><b>Pattern model</b><p>Works out from the measured runs what decides harm for this program, and estimates the harm of scenarios not yet run.</p></div></div>
+    <div class="out"><span class="ml">What comes of it</span><a href="#list1">List 1</a>: the scenarios from most to least harmful.</div></div>
+  <div class="hw todo"><div class="in"><span class="ml">From the team</span>Logs from its machines</div>
+    <div><div class="tl"><b>Frequency count<span class="tag">not built yet</span></b><p>Finds every fault in the logs, with its size and the motion around it, and estimates its harm from list 1's description of the program.</p></div>
+</div>
+    <div class="out"><span class="ml">What comes of it</span><a href="#list2">List 2</a>: how often each scenario occurs and how large its faults were.</div></div>
+  <div class="hw todo"><div class="in"><span class="ml">From the team</span>The level of harm it calls dangerous</div>
+    <div><div class="tl"><b>Risk and recommendation<span class="tag">not built yet</span></b><ul class="pts"><li>Each fault in the logs gets its harm from list 1; per scenario, how often per hour it passes each level.</li><li>Order: the team's dangerous level first, however rare; then by rate.</li><li>Why: fixing a scenario removes its harmful events, so this order removes the most harm per hour first.</li><li>Holds as far as the logs represent the machines' operation; unseen scenarios get an upper bound, not zero. The team decides.</li></ul></div></div>
+    <div class="out"><span class="ml">What comes of it</span>The <a href="#rec">recommendation</a>: which fault scenarios to fix first, with the risk figures behind it.</div></div>
+  <p class="cap">Not needed: the program's source code, any change to the program, or the machine's true path.</p>
+</div>
+</section>
+
+<style>
+.stand{background:var(--stone)}
+.sg{display:grid;grid-template-columns:minmax(0,1fr);max-width:46em;gap:clamp(18px,3vw,40px);margin-top:clamp(18px,2.5vw,28px)}
+.sg h3{font-size:18px;font-weight:800;margin:0 0 8px}
+.sg ul{margin:0;padding:0;list-style:none}
+.sg li{font-size:16px;padding-left:18px;position:relative}
+.sg li+li{margin-top:10px}
+.sg li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;background:var(--ink)}
+.sg .open li::before{background:none;border:2px dashed var(--brick)}
+@media(max-width:640px){.sg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stand" aria-labelledby="stand-h">
+<div class="wrap">
+  <h2 id="stand-h">Where it stands, December 2026</h2>
+  <div class="sg">
+    <div><ul>
+      <li>One program, robot_localization, a widely used open-source ROS 2 package, compiled and unchanged.</li>
+      <li>Simulated sensor data; scenarios of lost and late IMU data, and single gaps across turns, ramps and slaloms.</li>
+      <li>One setting of the program, with example levels of harm.</li>
+    </ul></div>
+  </div>
+</div>
+</section>
+
+<style>
+.ask h2{max-width:20em}
+.ask p{font-size:18px;margin:12px 0 0;max-width:46em}
+.opn{list-style:none;margin:14px 0 0;padding:0;max-width:46em}
+.opn li{font-size:17px;padding:10px 0 10px 22px;position:relative;border-top:1px solid var(--rule)}
+.opn li:last-child{border-bottom:1px solid var(--rule)}
+.opn li::before{content:"";position:absolute;left:0;top:1.05em;width:9px;height:9px;border:2px dashed var(--brick)}
+.mail{display:inline-block;font-weight:700;background:var(--brick);color:var(--onbrick);padding:11px 18px;text-decoration:none;margin:18px 14px 0 0}
+.mail:focus-visible,.li:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.li{display:inline-block;font-weight:700;margin-top:18px}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer p{margin:0}
+</style>
+<section class="band" aria-labelledby="ask-h">
+<div class="wrap ask">
+  <h2 id="ask-h">For teams that want to try this on their own program</h2>
+  <p>Three parts are open. Each needs something one project alone does not have, and each is a reason to work with others:</p>
+  <ul class="opn">
+    <li><b>A team's logs,</b> for list 2 and for scenarios that follow the timing of real machines.</li>
+    <li><b>Programs that answer each message as it arrives,</b> such as the Madgwick filter, which need a second playback mode.</li>
+    <li><b>Estimates for other programs and settings,</b> and for scenarios of many gaps.</li>
+  </ul>
+  <p>A team's program and logs are where both lists are tried for real, and where RobustLoop's shortcomings show.</p>
+  <a class="mail" href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop">christina.jacob.ms@gmail.com</a><a class="li" href="https://www.linkedin.com/in/christina-jacob-71a3b2425">LinkedIn</a>
+</div>
+</section>
+<footer class="band"><div class="wrap"><p><b>RobustLoop</b> · Christina Jacob · University of Bonn · as of December 2026</p><p>christina.jacob.ms@gmail.com</p></div></footer>
+
+<script>
+{
+  const cb = document.querySelector('.cbtn'), ci = document.getElementById('cinfo');
+  const setC = o => { cb.setAttribute('aria-expanded', String(o)); ci.hidden = !o; };
+  cb.addEventListener('click', e => { e.stopPropagation(); setC(cb.getAttribute('aria-expanded') !== 'true'); });
+  document.addEventListener('click', e => { if (!ci.hidden && !e.target.closest('.ctop')) setC(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ci.hidden) { setC(false); cb.focus(); } });
+
+  // yaw rate profiles in deg/s; t in s
+  const prof = {
+    end60: t => t < 10 ? 60 : 0,
+    start60: t => t < 10 ? 0 : 60,
+    start40: t => t < 10 ? 0 : 40,
+    start20: t => t < 10 ? 0 : 20,
+    sl1: t => 60 * Math.sin(2 * Math.PI * t),
+    ramp120: t => t < 10 ? 0 : Math.min(60, 120 * (t - 10)),
+    ramp60: t => t < 10 ? 0 : Math.min(60, 60 * (t - 10)),
+    ramp30: t => t < 10 ? 0 : Math.min(60, 30 * (t - 10)),
+    c60: () => 60,
+    s: () => 0
+  };
+  // measured heading error (deg) at gaps of 10..640 ms, rl-rot3 and rl-equiv; onset of 0.5 deg; range where 2 deg is passed (rl-sev rule)
+  const cls = ['by 80 ms', 'by 160 ms', 'by 320 ms', 'by 640 ms', 'not up to 640 ms'];
+  const rows = [
+    [0, 'Gap starts as a turn ends', '60°/s down to 0', 'end60', 10.0, [0.397, 0.953, 1.593, 3.595, 7.191, 16.79, 37.173], '10 ms', '40–80 ms'],
+    [1, 'Gap starts as a gentle turn starts', '20°/s', 'start20', 10.0, [0.132, 0.319, 0.534, 1.195, 2.386, 5.573, 12.334], '35 ms', '80–160 ms'],
+    [1, 'Gap runs into the end of a turn', 'starts 100 ms before it', 'end60', 9.9, [0.0, 0.001, 0.002, 0.005, 1.202, 10.795, 31.197], '96 ms', '96 ms'],
+    [2, 'Gap runs into the start of a turn', '40°/s, starts 200 ms before it', 'start40', 9.8, [0.0, 0.002, 0.001, 0.006, 0.005, 3.199, 16.806], '197 ms', '197 ms'],
+    [3, 'Gap as the rotation builds up slowly', '30°/s per second', 'ramp30', 10.0, [0.001, 0.002, 0.005, 0.05, 0.211, 1.171, 5.761], '232 ms', '320–640 ms'],
+    [4, 'Gap in a steady turn', '60°/s', 'c60', 10.0, [0.001, 0.003, 0.007, 0.015, 0.014, 0.035, 0.074], null, null],
+  ];
+  const T0 = 9.6, T1 = 10.7, W = 96, H = 30;
+  const sketch = (f, t0) => {
+    const x = t => (t - T0) / (T1 - T0) * W, y = w => H - 4 - (w + 62) / 160 * (H - 8);
+    const pts = Array.from({length: 111}, (_, i) => { const t = T0 + (T1 - T0) * i / 110; return x(t).toFixed(1) + ',' + y(prof[f](t)).toFixed(1); }).join(' ');
+    const gx = x(t0).toFixed(1);
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--rule)"/><line x1="${gx}" x2="${gx}" y1="1" y2="${H - 1}" stroke="var(--brick)" stroke-width="2"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  };
+  const lvl = h => h > 10 ? 5 : h > 5 ? 4 : h > 2 ? 3 : h > 1 ? 2 : h > 0.5 ? 1 : 0;
+  const fmt = h => h >= 10 ? h.toFixed(0) : h >= 0.5 ? h.toFixed(1) : '';
+  const Ls = [10, 20, 40, 80, 160, 320, 640];
+  let html = '', last = -1;
+  rows.forEach(([c, d, s, f, t0, g, on, two], i) => {
+    if (c !== last) { html += `<div class="cls">Heading error above 2° ${cls[c]}</div>`; last = c; }
+    html += `<div class="hr"><span class="rk" style="background:color-mix(in srgb,var(--brick) ${100 - i * 16}%,var(--bg));color:${i < 3 ? 'var(--onbrick)' : 'var(--ink)'}">${i + 1}</span><div class="pd"><b>${d}</b><span>${s}</span></div><div class="sk">${sketch(f, t0)}</div>
+      <div class="cells" role="img" aria-label="Heading error at gaps of 10 to 640 ms: ${g.map((h, k) => Ls[k] + ' ms ' + h.toFixed(2) + '°').join(', ')}">${g.map(h => `<span class="h${lvl(h)}">${fmt(h)}</span>`).join('')}</div>
+      <div class="vv"><span class="v${on ? '' : ' none'}"><span class="ml2">0.5° from </span>${on || 'not up to 640 ms'}</span><span class="v${two ? '' : ' none'}"><span class="ml2">2° from </span>${two || '—'}</span></div></div>`;
+  });
+  document.getElementById('hl').insertAdjacentHTML('beforeend', html);
+
+  const strip = g => Array.from({length: 40}, (_, k) => `<i${g.includes(k) ? ' class="g"' : ''}></i>`).join('');
+  document.getElementById('tk0').innerHTML = strip([]);
+  document.getElementById('tk1').innerHTML = strip([9, 22, 31]);
+  document.getElementById('tk2').innerHTML = strip([8, 9, 21, 22, 31, 32]);
+}
+</script>
+</body>
+</html>
