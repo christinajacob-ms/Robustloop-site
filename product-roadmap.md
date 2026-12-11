@@ -1,17 +1,15 @@
 # RobustLoop — Product Roadmap
 
 **18-month development plan · December 2026**  
-**Product principle:** Keep the team's existing stack. Add focused analysis of how timing faults affect software outputs.
+**Product focus:** Measure how delayed and missing sensor messages affect the outputs of a specific robotics program, and make the timing-dependent impact measurable.
 
 ## Product boundary
 
-RobustLoop is not intended to build or replace a physics engine, world simulator, synthetic sensor platform or general-purpose robotics testing suite.
-
-Its specialised question is:
+RobustLoop is built around one defined engineering question:
 
 > At what point does a delayed or missing sensor message begin to change the output of this specific program, and how does the effect develop?
 
-Existing simulators, data-generation tools, CI systems and robot logs remain the sources of scenarios and data. A portable connection to those systems is a product goal; no third-party integration is currently validated.
+Existing simulators, data-generation tools, CI systems and robot logs provide the scenarios and data for analysis. A portable connection to these workflows is a planned product capability and will be validated with robotics partners.
 
 ## Current baseline — December 2026
 
@@ -40,7 +38,7 @@ Work:
 - Expand supported program and configuration coverage.
 - Test multiple gaps and broader timing-fault patterns.
 - Strengthen deterministic replay, baseline comparison and run provenance.
-- Define a portable input/output format so analysis can sit alongside existing tools without replacing them.
+- Define a portable input/output format for running timing-fault analysis within existing robotics workflows.
 
 Exit evidence:
 - A second program or processing model evaluated.
@@ -56,7 +54,7 @@ Work:
 - Secure access to at least one robotics team's program and real sensor logs.
 - Analyse observed timing faults and their occurrence frequency.
 - Compare controlled fault-injection results with patterns found in the logs.
-- Test one practical path for importing data or outputs from an existing simulation or test environment.
+- Validate one practical path for importing data or outputs from an existing simulation or test environment.
 - Record data handling, reproducibility and integration requirements.
 
 Exit evidence:
@@ -76,7 +74,7 @@ Work:
 - Produce transparent rankings that show severity, occurrence evidence and confidence separately.
 - Refine workflow integration based on partner feedback.
 - Run a scoped pilot and test willingness to pay.
-- Define the next product scope from demonstrated customer needs, not from a broad platform ambition.
+- Refine the product scope around the timing-fault analysis workflow that partner teams demonstrate they need.
 
 Exit evidence:
 - Repeatable analysis with partner teams.
