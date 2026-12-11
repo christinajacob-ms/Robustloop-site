@@ -7,19 +7,19 @@ Christina Jacob · Solo founder · December 2026
 
 Sensor-driven systems depend on data arriving at the right time. A delayed or missing message does not have a fixed effect: its impact depends on when it occurs, the operating scenario, and the software processing it.
 
-Teams can already simulate environments, generate sensor data and run tests. What can remain difficult to answer is a narrower question: **when does a timing fault begin to change a specific program's output, and how large does that effect become?**
+RobustLoop addresses a specific engineering problem: **when does a delayed or missing sensor message begin to change a specific program's output, and how large does that effect become?** The answer depends on the timing and placement of the fault, the operating scenario and the software processing the data.
 
 ## The product
 
-RobustLoop is being developed as a focused analysis layer alongside existing robotics and simulation infrastructure.
+RobustLoop is a specialised timing-fault analysis tool designed to work within robotics development and testing workflows.
 
 It controls timing and message order, introduces defined lost or late sensor messages, runs an unchanged compiled program, and compares its outputs with a baseline. The aim is to measure the onset and severity of timing-related output changes.
 
-RobustLoop is not a physics engine, world simulator, synthetic-data platform or replacement for a team's existing testing stack.
+Its defined focus is the relationship between sensor-message timing and software output: controlled fault injection, repeatable execution and measurement of output impact.
 
 ## Why now / workflow fit
 
-Robotics teams already invest in simulators, real sensor logs, CI pipelines and internal evaluation tools. RobustLoop's intended role is to add a specialised timing-fault analysis step to those workflows. Importing data from external simulation platforms and real robot logs is a development goal, not an integration demonstrated today.
+RobustLoop is designed to complement the tools robotics teams use to generate scenarios, collect sensor data and test software. Its analysis can use controlled replay today; importing data from external simulation platforms and real robot logs is a development goal that will be validated with partners.
 
 ## Evidence to date
 
@@ -33,7 +33,7 @@ These are early results from a limited setup. They do not establish performance 
 
 ## Initial customer hypothesis
 
-The first users to validate the need are robotics software and autonomy teams that already have a simulation or testing workflow and want to understand the effect of delayed or missing sensor messages on a particular software component.
+The initial customer focus is robotics software and autonomy teams that need to quantify how delayed or missing sensor messages affect a particular software component, especially in scenarios where timing changes the system's behaviour.
 
 The first commercial step is a scoped technical pilot using a partner's program, sensor data or simulation output. Willingness to pay and repeatability across teams remain to be validated.
 
@@ -43,7 +43,7 @@ The first commercial step is a scoped technical pilot using a partner's program,
 2. **Months 7–12 — Validate with real data.** Work with at least one robotics partner, analyse real sensor logs, and test one practical workflow for bringing data or outputs from existing simulation and testing tools into RobustLoop.
 3. **Months 13–18 — Validate product value.** Demonstrate a repeatable workflow with partner teams, combine measured impact with observed fault frequency where data permits, and test pilot use and willingness to pay.
 
-The plan depends on access to partner software, sensor logs and engineering time. No robotics partner or external platform integration is currently confirmed.
+The plan depends on access to partner software, sensor logs and engineering time. Partner validation and external workflow integrations are planned milestones.
 
 ## Funding plan
 
