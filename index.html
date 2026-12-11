@@ -101,7 +101,8 @@ h1{font-size:clamp(32px,4.2vw,52px);font-weight:800;letter-spacing:-.025em;line-
   <div class="top"><a class="brand" href="#">RobustLoop</a><div class="ctop"><button class="cbtn" type="button" aria-expanded="false" aria-controls="cinfo">Contact</button><div class="cinfo" id="cinfo" hidden><p><b>Christina Jacob</b> · University of Bonn</p><p><a href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop">christina.jacob.ms@gmail.com</a> · <a href="https://www.linkedin.com/in/christina-jacob-71a3b2425">LinkedIn</a></p></div></div></div>
   <h1>When are timing faults most likely to make sensor-driven software go wrong?</h1>
   <p class="lede">Software in robots, drones or vehicles acts on sensor data. Whether a late or missing message throws it off depends on the scenario: where in the machine's motion the faults fall. Tests and fault injection check the scenarios someone chose, and every update can change which ones are dangerous.</p>
-  <p class="sub">With every update, RobustLoop runs the compiled program through timing fault scenarios and measures how early and how severely each one harms it. Weighed by how often each occurs on the team's machines, this gives the risk: how often per hour of operation a scenario pushes the program's output past a level of harm.</p>
+  <p class="sub">RobustLoop measures how timing faults affect a program's output, then aims to combine that harm with how often the faults occur on real machines. The result is intended to show robotics teams which timing scenarios deserve attention first.</p>
+  <p class="lede"><b>Current status:</b> the harm-measurement component (List 1) has been demonstrated on one ROS 2 program. Real-log frequency analysis (List 2) and the combined risk recommendation are still in development.</p>
 
   <div class="lists">
     <div class="hl" id="list1" role="figure" aria-labelledby="hl-t">
@@ -255,6 +256,96 @@ footer{border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 footer p{margin:0}
 </style>
+
+<style>
+.invest{background:var(--stone)}
+.ig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.ic{background:var(--bg);padding:clamp(16px,2.4vw,26px)}
+.ic h3{font-size:18px;margin:0 0 10px;font-weight:800}
+.ic p{margin:0;color:var(--quiet);font-size:15px}
+.ic ul{margin:0;padding-left:18px;font-size:15px}
+.ic li+li{margin-top:7px}
+.money{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--brick)}
+.budget{display:grid;grid-template-columns:1fr auto;gap:7px 16px;font-size:15px}
+.budget span:nth-child(2n){font-weight:700;font-variant-numeric:tabular-nums}
+.budget .total{border-top:2px solid var(--ink);padding-top:8px;margin-top:4px;font-weight:800}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.phase{border-top:3px solid var(--brick);padding-top:12px}
+.phase b{display:block;font-size:17px}
+.phase strong{display:block;font-size:21px;margin:5px 0}
+.phase p{font-size:14px;color:var(--quiet);margin:0}
+.note{font-size:13px;color:var(--quiet);margin-top:12px;max-width:70em}
+@media(max-width:700px){.ig,.road{grid-template-columns:1fr}.budget{gap:6px 10px}}
+</style>
+<section class="band invest" aria-labelledby="invest-h">
+<div class="wrap">
+  <h2 id="invest-h">Building the next stage</h2>
+  <p class="lead2">RobustLoop is at an early technical validation stage. The next step is to extend the software and test it against real sensor logs from robotics teams.</p>
+  <div class="ig">
+    <div class="ic">
+      <h3>Funding objective</h3>
+      <div class="money">€170,000</div>
+      <p style="margin-top:8px"><b>Indicative pre-seed equity target · 18 months</b></p>
+      <p style="margin-top:10px">The planned round is intended to fund full-time founder work, technical development and validation with robotics partners. This is a working budget, not a confirmed valuation or a fixed investment offer.</p>
+    </div>
+    <div class="ic">
+      <h3>Planned use of funds</h3>
+      <div class="budget">
+        <span>Founder costs (full-time)</span><span>€60,000</span>
+        <span>External technical support</span><span>€32,000</span>
+        <span>Test infrastructure</span><span>€14,000</span>
+        <span>Pilot integration</span><span>€12,000</span>
+        <span>Legal and administration</span><span>€10,000</span>
+        <span>Cloud and software</span><span>€5,000</span>
+        <span>Travel and customer meetings</span><span>€7,000</span>
+        <span>Fundraising administration</span><span>€3,000</span>
+        <span>Contingency</span><span>€10,000</span>
+        <span>Liquidity reserve</span><span>€17,000</span>
+        <span class="total">Total</span><span class="total">€170,000</span>
+      </div>
+      <p class="note">Founder costs and the final budget will need to be checked against the chosen incorporation country, payroll and tax rules. The incorporation jurisdiction is not yet decided.</p>
+    </div>
+  </div>
+  <h3 style="font-size:20px;margin:30px 0 0">18-month development plan</h3>
+  <div class="road">
+    <div class="phase"><b>Months 1–6</b><strong>Extend the engine</strong><p>Add a second processing model, more programs and configurations, multiple-gap scenarios, and stronger reproducibility checks.</p></div>
+    <div class="phase"><b>Months 7–12</b><strong>Validate with real data</strong><p>Work with at least one robotics partner, test real sensor logs, build frequency analysis and compare simulated with real-world behaviour.</p></div>
+    <div class="phase"><b>Months 13–18</b><strong>Test product value</strong><p>Integrate the workflow with partner teams, improve transparent risk prioritisation and test pilot use and willingness to pay.</p></div>
+  </div>
+  <div class="ig">
+    <div class="ic">
+      <h3>What is already demonstrated</h3>
+      <ul>
+        <li>Repeatable runs with controlled clock and message order.</li>
+        <li>Measured harm from timing faults in one compiled ROS 2 program.</li>
+        <li>Initial estimates of harm thresholds for scenarios not yet run.</li>
+      </ul>
+    </div>
+    <div class="ic">
+      <h3>What comes next with partners</h3>
+      <ul>
+        <li>Access to real sensor logs and representative operating scenarios.</li>
+        <li>Validation across additional robotics programs and settings.</li>
+        <li>Feedback on which risk outputs are useful in engineering workflows.</li>
+      </ul>
+      <p style="margin-top:10px">Robotics partner status: early contact; no pilot commitment yet.</p>
+    </div>
+  </div>
+</div>
+</section>
+<style>
+.founder{border-top:1px solid var(--rule)}
+.founder p{max-width:54em;margin:12px 0 0;font-size:17px}
+</style>
+<section class="band founder" aria-labelledby="founder-h">
+<div class="wrap">
+  <h2 id="founder-h">About the founder</h2>
+  <p><b>Christina Jacob</b> is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop. She is developing the project around a practical question: when do timing faults in sensor data begin to affect what a robot's software does, and which of those faults should a team address first?</p>
+  <p>RobustLoop has been developed independently to its current demonstration stage. The next phase is focused on technical expansion and validation with robotics teams.</p>
+  <a class="li" href="https://www.linkedin.com/in/christina-jacob-71a3b2425">Connect on LinkedIn</a>
+</div>
+</section>
+
 <section class="band" aria-labelledby="ask-h">
 <div class="wrap ask">
   <h2 id="ask-h">For teams that want to try this on their own program</h2>
