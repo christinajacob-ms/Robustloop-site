@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101b25">
 <meta name="description" content="RobustLoop measures when timing faults in sensor streams begin to harm robotic software, and aims to help teams prioritise the scenarios that matter.">
-<title>RobustLoop — Timing fault reliability for robotics</title>
+<title>RobustLoop — Timing-fault analysis for sensor-driven software</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,7 +19,9 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 .evidence{background:var(--navy);color:var(--white)}.evidence .section-head p{color:#aab8bd}.evidence .eyebrow{color:var(--acid)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#ffffff25;border:1px solid #ffffff25}.metric{background:var(--navy);padding:30px}.metric strong{display:block;font:clamp(38px,5vw,58px)/1 var(--mono);color:var(--acid);letter-spacing:-.08em}.metric h3{font-size:16px;margin:22px 0 8px}.metric p{font-size:13px;color:#aab8bd;margin:0;max-width:300px}.case{margin-top:54px;border:1px solid #ffffff25;padding:28px;display:grid;grid-template-columns:.8fr 1.2fr;gap:36px}.case h3{font-size:24px;letter-spacing:-.04em;margin:8px 0 12px}.case p{font-size:13px;color:#aab8bd;margin:0}.case-data{display:grid;grid-template-columns:1fr 1fr;gap:10px}.datum{background:#1b2b36;padding:18px}.datum span{font:10px var(--mono);color:#9eacb2;text-transform:uppercase}.datum b{display:block;font:26px var(--mono);color:var(--acid);margin-top:8px}.datum small{font-size:11px;color:#aab8bd}
 .status{background:#e9ece5}.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.status-card{padding:30px;background:var(--white);border:1px solid var(--line)}.status-card.future{background:transparent;border:1px dashed #d88a70}.status-card h3{font-size:21px;margin:0 0 20px;letter-spacing:-.04em}.status-card ul{list-style:none;padding:0;margin:0}.status-card li{padding:11px 0;border-top:1px solid var(--line);font-size:14px}.status-card li:before{content:"—";color:#8eaa43;margin-right:10px}.status-card.future li:before{color:var(--orange)}.status-label{font:10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#6c852e;margin-bottom:12px}.future .status-label{color:#bd6547}
 .roadmap{background:var(--paper)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.phase{border-top:3px solid var(--navy);padding:22px 22px 26px;background:var(--white)}.phase .when{font:11px var(--mono);color:#8eaa43}.phase h3{font-size:22px;line-height:1.15;letter-spacing:-.04em;margin:22px 0 12px}.phase p{font-size:13px;color:var(--muted);margin:0}.funding{background:var(--navy);color:var(--white)}.funding .eyebrow{color:var(--acid)}.funding .section-head p{color:#aab8bd}.funding-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px}.askbox,.budgetbox{padding:30px;background:#172632;border:1px solid #ffffff25}.amount{font:clamp(48px,6vw,72px)/1 var(--mono);color:var(--acid);letter-spacing:-.08em;margin:18px 0 10px}.askbox p{font-size:14px;color:#aab8bd}.budgetbox h3{font-size:18px;margin:0 0 20px}.budget-list{display:grid;grid-template-columns:1fr auto;gap:9px 18px;font-size:13px;color:#c4cdd0}.budget-list b{font:13px var(--mono);color:var(--white);text-align:right}.budget-list .total{border-top:1px solid #ffffff55;padding-top:12px;margin-top:6px;color:var(--white);font-weight:800}.budget-list .total b{color:var(--acid)}.funding-note{font-size:11px!important;color:#829198!important;margin-top:16px}.founder{background:var(--white)}.founder-grid{display:grid;grid-template-columns:.65fr 1.35fr;gap:60px;align-items:start}.founder-mark{aspect-ratio:1;background:var(--navy);display:grid;place-items:center;color:var(--acid);font:clamp(46px,7vw,80px) var(--mono);letter-spacing:-.08em}.founder-copy h2{font-size:clamp(34px,4vw,48px);line-height:1.05;letter-spacing:-.06em;margin:12px 0 20px}.founder-copy p{color:var(--muted);max-width:650px}.contact{background:var(--acid);padding:76px 0;color:var(--navy)}.contact-grid{display:flex;justify-content:space-between;align-items:center;gap:40px}.contact h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.06em;line-height:1.02;max-width:650px;margin:10px 0}.contact p{max-width:580px}.contact .button{background:var(--navy);color:var(--white);border-color:var(--navy)}.contact .button:hover{background:#233440}footer{background:var(--navy);color:#9eacb2;padding:25px 0;font:11px var(--mono)}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{color:var(--acid)}
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fit-card{padding:30px;background:var(--white);border:1px solid var(--line)}.fit-card h3{font-size:23px;line-height:1.15;letter-spacing:-.04em;margin:24px 0 12px}.fit-card p,.fit-note{font-size:14px;color:var(--muted);margin:0}.fit-note{margin-top:22px;max-width:850px}.fit{background:#e9ece5}
 @media(max-width:850px){.hero-grid,.problem-grid,.case,.funding-grid,.founder-grid{grid-template-columns:1fr}.hero-grid{gap:42px}.problem-grid{gap:36px}.steps{grid-template-columns:1fr 1fr}.step:nth-child(3){border-left:0;border-top:1px solid var(--line);padding-left:0}.step:nth-child(4){border-top:1px solid var(--line)}.contact-grid{align-items:flex-start;flex-direction:column}.founder-mark{max-width:180px}.section{padding:78px 0}}
+.fit-grid{grid-template-columns:1fr}
 @media(max-width:560px){.wrap{width:min(100% - 32px,1160px)}.nav{height:70px}.navlinks{gap:14px}.navlinks a{font-size:11px}.navlinks a:nth-child(2),.navlinks a:nth-child(3){display:none}.hero{padding:64px 0}.hero h1{font-size:clamp(46px,13vw,64px)}.hero-copy{font-size:16px}.visual{padding:16px}.section{padding:66px 0}.section-head{display:block;margin-bottom:30px}.section-head p{margin-top:18px}.problem-cards,.metrics,.status-grid,.phases{grid-template-columns:1fr}.problem-card{min-height:160px}.steps{grid-template-columns:1fr}.step,.step+.step,.step:nth-child(3){border-left:0;border-top:1px solid var(--line);padding:22px 0}.step:first-child{border-top:0}.step h3{margin:14px 0 8px}.case{padding:20px}.case-data{grid-template-columns:1fr 1fr}.metric{padding:24px}.budgetbox,.askbox{padding:22px}.budget-list{gap:9px 10px;font-size:12px}.budget-list b{font-size:12px}.contact{padding:60px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style>
@@ -29,16 +31,16 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
   <div class="wrap nav">
     <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>RobustLoop</a>
     <nav class="navlinks" aria-label="Main navigation">
-      <a href="#approach">Approach</a><a href="#evidence">Evidence</a><a href="#roadmap">Roadmap</a><a href="#founder">Founder</a><a class="navcta" href="#contact">Get in touch ↗</a>
+      <a href="#approach">Approach</a><a href="#fit">Fits your stack</a><a href="#evidence">Evidence</a><a href="#roadmap">Roadmap</a><a href="#founder">Founder</a><a class="navcta" href="#contact">Get in touch ↗</a>
     </nav>
   </div>
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
         <div class="eyebrow kicker">Timing fault reliability for robotics</div>
-        <h1>Know which timing faults put your <em>robotic software</em> at risk.</h1>
-        <p class="hero-copy">A late or missing sensor message does not affect every program in the same way. RobustLoop measures when timing faults begin to change a program's output — and how severely.</p>
-        <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Talk about a pilot <span class="arrow">↗</span></a></div>
+        <h1>Find where sensor timing faults change <em>software behaviour.</em></h1>
+        <p class="hero-copy">RobustLoop measures how delayed or missing sensor messages affect the outputs of a specific software program. It is designed to add focused timing-fault analysis to the robotics tools teams already use — not replace their simulators or testing infrastructure.</p>
+        <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Discuss a data pilot <span class="arrow">↗</span></a></div>
         <p class="hero-note">EARLY TECHNICAL VALIDATION · ONE ROS 2 PROGRAM DEMONSTRATED</p>
       </div>
       <div class="visual" role="img" aria-label="Conceptual illustration of sensor timing gaps and increasing measured output error">
@@ -53,7 +55,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     </div>
   </div>
 </header>
-<div class="proof-strip"><div class="wrap proof-inner"><span>Compiled program, unchanged</span><span>Repeatable fault scenarios</span><span>Measured output harm</span><span>Real-log analysis in development</span></div></div>
+<div class="proof-strip"><div class="wrap proof-inner"><span>Focused analysis layer</span><span>Unchanged program under test</span><span>Measured output harm</span><span>Integration not yet validated</span></div></div>
 
 <main>
 <section class="section problem" id="problem">
@@ -62,7 +64,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     <div class="problem-cards">
       <article class="problem-card"><div class="num mono">01 — TIMING</div><h3>The same delay can have different effects.</h3><p>A gap during a turn can affect the output differently from a gap before the turn begins.</p></article>
       <article class="problem-card"><div class="num mono">02 — SOFTWARE</div><h3>Every program responds differently.</h3><p>Fault impact depends on the program, its settings, sensor inputs and the operating scenario.</p></article>
-      <article class="problem-card"><div class="num mono">03 — TESTING</div><h3>Chosen tests leave questions open.</h3><p>Teams need to understand not only the cases they tested, but where harm begins across a wider range of fault scenarios.</p></article>
+      <article class="problem-card"><div class="num mono">03 — TESTING</div><h3>Chosen tests leave questions open.</h3><p>Existing simulators and test systems create scenarios. RobustLoop focuses on a narrower question: how does the timing and placement of a sensor fault change this program's output?</p></article>
       <article class="problem-card"><div class="num mono">04 — PRIORITY</div><h3>Severity is only part of the picture.</h3><p>A useful priority also needs to account for how often a scenario occurs on the real machine.</p></article>
     </div>
   </div>
@@ -70,7 +72,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section method" id="approach">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>Measure the effect before deciding what to fix.</h2></div><p>RobustLoop is being built as a reliability layer around sensor-driven software. It aims to turn timing-fault behaviour into evidence teams can compare.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>Measure the effect before deciding what to fix.</h2></div><p>RobustLoop is being built as a focused analysis layer alongside existing robotics and simulation infrastructure. It aims to turn timing-fault behaviour into evidence teams can compare.</p></div>
     <div class="steps">
       <article class="step"><div class="stepno">STEP 01</div><h3>Run the program unchanged</h3><p>Use the compiled program and its settings. RobustLoop controls the clock and message order for repeatable runs.</p><span class="stepstate">Demonstrated</span></article>
       <article class="step"><div class="stepno">STEP 02</div><h3>Inject timing faults</h3><p>Replay sensor data while introducing lost or late messages in defined scenarios and at different durations.</p><span class="stepstate">Demonstrated</span></article>
@@ -80,9 +82,20 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
   </div>
 </section>
 
+<section class="section fit" id="fit">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow kicker">03 / Designed to fit existing workflows</div><h2>Not another simulator. A closer look at timing faults.</h2></div><p>RobustLoop is not intended to recreate worlds, generate synthetic environments or replace a team's simulation stack. It focuses on measuring how timing faults affect the software processing the data.</p></div>
+    <div class="fit-grid">
+      <article class="fit-card"><div class="eyebrow kicker">EXISTING INFRASTRUCTURE</div><h3>Build the world. Generate the data. Run your tests.</h3><p>Robotics teams may already use simulators, real sensor logs, CI pipelines and internal evaluation tools. Those remain the foundation of their workflow.</p></article>
+      <article class="fit-card"><div class="eyebrow kicker">ROBUSTLOOP'S FOCUS</div><h3>Measure what timing faults do to the program.</h3><p>RobustLoop investigates when delayed or missing messages begin to change a program's output, how the effect develops, and which scenarios deserve further attention.</p></article>
+    </div>
+    <p class="fit-note">The intended direction is to work with existing simulation outputs and real sensor logs. Integrations with external platforms are a development goal, not a capability demonstrated today.</p>
+  </div>
+</section>
+
 <section class="section evidence" id="evidence">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow">03 / Technical evidence</div><h2>A first demonstration, with measurable results.</h2></div><p>Current results come from one compiled ROS 2 program, simulated IMU data and selected timing-fault scenarios. They are early technical evidence, not broad validation across robots.</p></div>
+    <div class="section-head"><div><div class="eyebrow">04 / Technical evidence</div><h2>A first demonstration, with measurable results.</h2></div><p>Current results come from one compiled ROS 2 program, simulated IMU data and selected timing-fault scenarios. They are early technical evidence, not broad validation across robots.</p></div>
     <div class="metrics">
       <article class="metric"><strong>55 / 60</strong><h3>Repeated runs matched</h3><p>Pairs of repeated runs produced identical output values, using a controlled clock and message order.</p></article>
       <article class="metric"><strong>3.7°</strong><h3>A sudden change in heading</h3><p>In one measured scenario, a gap before a turn led to a 3.7° heading error once harm began.</p></article>
@@ -100,7 +113,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section status" id="status">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">04 / Development status</div><h2>What works today — and what does not yet.</h2></div><p>RobustLoop is an early-stage engineering project. The distinction between demonstrated components and planned capabilities is intentional.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">05 / Development status</div><h2>What works today — and what does not yet.</h2></div><p>RobustLoop is an early-stage engineering project. The distinction between demonstrated components and planned capabilities is intentional.</p></div>
     <div class="status-grid">
       <article class="status-card"><div class="status-label">Implemented / demonstrated</div><h3>Harm measurement</h3><ul><li>One compiled, unchanged robot_localization ROS 2 package.</li><li>Simulated IMU data and lost or late message scenarios.</li><li>Single gaps across turns, ramps and slaloms.</li><li>Controlled clock and repeatable message order.</li><li>Measured output error and initial estimates for unrun scenarios.</li></ul></article>
       <article class="status-card future"><div class="status-label">Next development / validation</div><h3>Real-world risk prioritisation</h3><ul><li>Frequency analysis from real sensor logs.</li><li>Validation with robotics teams and real operating data.</li><li>Additional programs, settings and processing models.</li><li>Scenarios with multiple gaps and broader fault patterns.</li><li>Combined risk ranking and recommendations.</li></ul></article>
@@ -110,18 +123,18 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section roadmap" id="roadmap">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">05 / The next 18 months</div><h2>From technical demonstration to partner validation.</h2></div><p>The roadmap is a proposed development plan, subject to funding and access to robotics partners.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">06 / The next 18 months</div><h2>From technical demonstration to partner validation.</h2></div><p>The roadmap is a proposed development plan, subject to funding and access to robotics partners.</p></div>
     <div class="phases">
-      <article class="phase"><div class="when">MONTHS 01—06</div><h3>Extend the engine</h3><p>Add another processing model, broaden program and configuration coverage, test multiple-gap scenarios and strengthen reproducibility.</p></article>
-      <article class="phase"><div class="when">MONTHS 07—12</div><h3>Validate with real data</h3><p>Work with at least one robotics partner, analyse real sensor logs and compare simulated behaviour with real-world operation.</p></article>
-      <article class="phase"><div class="when">MONTHS 13—18</div><h3>Test product value</h3><p>Integrate the workflow with partner teams, refine transparent risk prioritisation and test pilot use and willingness to pay.</p></article>
+      <article class="phase"><div class="when">MONTHS 01—06</div><h3>Extend the engine</h3><p>Add another processing model, broaden program and configuration coverage, test multiple-gap scenarios and define a portable input/output workflow for analysis alongside existing tools.</p></article>
+      <article class="phase"><div class="when">MONTHS 07—12</div><h3>Validate with real data</h3><p>Work with at least one robotics partner, analyse real sensor logs and test one practical workflow for bringing data or outputs from existing simulation and testing tools into RobustLoop.</p></article>
+      <article class="phase"><div class="when">MONTHS 13—18</div><h3>Test product value</h3><p>Validate a repeatable workflow with partner teams, combine measured impact with observed fault frequency where data allows, and test pilot use and willingness to pay.</p></article>
     </div>
   </div>
 </section>
 
 <section class="section funding" id="funding">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow">06 / Funding</div><h2>Seeking support for the next stage.</h2></div><p>RobustLoop is seeking an early equity round to fund full-time development and validation with robotics partners.</p></div>
+    <div class="section-head"><div><div class="eyebrow">07 / Funding</div><h2>Seeking support for the next stage.</h2></div><p>RobustLoop is seeking an early equity round to fund full-time development and validation with robotics partners.</p></div>
     <div class="funding-grid">
       <div class="askbox"><div class="eyebrow" style="color:var(--acid)">INDICATIVE PRE-SEED TARGET · 18 MONTHS</div><div class="amount">€170k</div><p>A working funding plan, not a confirmed financing requirement, company valuation or fixed investment offer.</p><p>Founder costs and the final budget will be reviewed once the incorporation country and applicable payroll and tax rules are decided.</p></div>
       <div class="budgetbox"><h3>Planned use of funds</h3><div class="budget-list">
@@ -144,11 +157,11 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 <section class="section founder" id="founder">
   <div class="wrap founder-grid">
     <div class="founder-mark" aria-hidden="true">CJ<span style="font:11px var(--mono);letter-spacing:.12em;display:block;text-align:center;margin-top:-30px">FOUNDER</span></div>
-    <div class="founder-copy"><div class="eyebrow kicker">07 / Founder</div><h2>Built around a practical engineering question.</h2><p><strong>Christina Jacob</strong> is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop.</p><p>She is developing RobustLoop to answer a specific question: when do timing faults in sensor data begin to affect what a robot's software does, and which of those faults should a team address first?</p><p>The project has been developed independently to its current demonstration stage. The next phase is focused on technical expansion and validation with robotics teams.</p><a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">Connect on LinkedIn ↗</a></div>
+    <div class="founder-copy"><div class="eyebrow kicker">08 / Founder</div><h2>Built around a practical engineering question.</h2><p><strong>Christina Jacob</strong> is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop.</p><p>She is developing RobustLoop to answer a specific question: when do timing faults in sensor data begin to affect what a robot's software does, and which of those faults should a team address first?</p><p>The project has been developed independently to its current demonstration stage. The next phase is focused on technical expansion and validation with robotics teams.</p><a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">Connect on LinkedIn ↗</a></div>
   </div>
 </section>
 
-<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Work with RobustLoop</div><h2>Bring your sensor data. Find the faults that matter.</h2><p>Robotics teams, engineers and early-stage investors are invited to get in touch about technical feedback, pilot validation or funding.</p></div><a class="button" href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop%20—%20let%27s%20talk">Contact Christina <span class="arrow">↗</span></a></div></section>
+<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Work with RobustLoop</div><h2>Keep your stack. Understand the timing faults that matter.</h2><p>Robotics teams and engineers are invited to discuss timing-fault analysis, access to sensor data, and ways to test RobustLoop alongside their existing tools. Early-stage investors are welcome to get in touch as well.</p></div><a class="button" href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop%20—%20let%27s%20talk">Contact Christina <span class="arrow">↗</span></a></div></section>
 </main>
 <footer><div class="wrap footer-inner"><span>ROBUSTLOOP · CHRISTINA JACOB · UNIVERSITY OF BONN</span><span>EARLY TECHNICAL VALIDATION · DECEMBER 2026</span><span><a href="mailto:christina.jacob.ms@gmail.com">EMAIL</a> · <a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">LINKEDIN</a></span></div></footer>
 </body>
