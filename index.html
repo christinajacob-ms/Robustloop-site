@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101b25">
-<meta name="description" content="RobustLoop measures when timing faults in sensor streams begin to harm robotic software, and aims to help teams prioritise the scenarios that matter.">
+<meta name="description" content="RobustLoop is developing and validating a method to measure how delayed or missing sensor messages affect robotics software outputs.">
 <title>RobustLoop — Timing-fault analysis for sensor-driven software</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,10 +38,10 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     <div class="hero-grid">
       <div>
         <div class="eyebrow kicker">Timing fault reliability for robotics</div>
-        <h1>Measure how sensor timing faults change <em>software behaviour.</em></h1>
-        <p class="hero-copy">RobustLoop measures how delayed or missing sensor messages affect the outputs of a specific robotics program. It gives engineering teams a precise way to identify when timing faults begin to matter, how their effects develop and which scenarios deserve attention.</p>
-        <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Discuss a data pilot <span class="arrow">↗</span></a></div>
-        <p class="hero-note">EARLY TECHNICAL VALIDATION · ONE ROS 2 PROGRAM DEMONSTRATED</p>
+        <h1>Can timing-fault effects be measured <em>reliably?</em></h1>
+        <p class="hero-copy">RobustLoop is developing a method to measure how delayed or missing sensor messages affect a specific robotics program. The first technical setup can inject controlled timing faults and compare program outputs. The central task now is to establish whether the measured effects and estimated thresholds are reliable, repeatable and independently verifiable.</p>
+        <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Discuss technical validation <span class="arrow">↗</span></a></div>
+        <p class="hero-note">EARLY TECHNICAL STAGE · MEASUREMENT VALIDITY NOT YET ESTABLISHED</p>
       </div>
       <div class="visual" role="img" aria-label="Conceptual illustration of sensor timing gaps and increasing measured output error">
         <div class="visual-top"><span><i class="live-dot"></i>FAULT RESPONSE / CONCEPT</span><span>IMU STREAM</span></div>
@@ -55,7 +55,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
     </div>
   </div>
 </header>
-<div class="proof-strip"><div class="wrap proof-inner"><span>Focused analysis layer</span><span>Unchanged program under test</span><span>Measured output harm</span><span>Integration not yet validated</span></div></div>
+<div class="proof-strip"><div class="wrap proof-inner"><span>Focused analysis layer</span><span>Unchanged program under test</span><span>Output comparison implemented</span><span>Integration not yet validated</span></div></div>
 
 <main>
 <section class="section problem" id="problem">
@@ -72,12 +72,12 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section method" id="approach">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>Measure the effect before deciding what to fix.</h2></div><p>RobustLoop adds a focused measurement step to robotics development: controlled timing faults, repeatable program runs and direct comparison of software outputs.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">02 / The approach</div><h2>First establish what the measurements mean.</h2></div><p>The initial system can control timing faults and compare outputs. The next task is to test whether its measurements of error onset and severity are valid, repeatable and robust to changes in the test conditions.</p></div>
     <div class="steps">
       <article class="step"><div class="stepno">STEP 01</div><h3>Run the program unchanged</h3><p>Use the compiled program and its settings. RobustLoop controls the clock and message order for repeatable runs.</p><span class="stepstate">Demonstrated</span></article>
       <article class="step"><div class="stepno">STEP 02</div><h3>Inject timing faults</h3><p>Replay sensor data while introducing lost or late messages in defined scenarios and at different durations.</p><span class="stepstate">Demonstrated</span></article>
-      <article class="step"><div class="stepno">STEP 03</div><h3>Measure when harm begins</h3><p>Compare the output with a baseline run and identify when the selected output crosses defined harm levels.</p><span class="stepstate">Demonstrated</span></article>
-      <article class="step"><div class="stepno">STEP 04</div><h3>Prioritise real-world risks</h3><p>Combine measured harm with how often scenarios occur in real sensor logs, then rank what deserves attention first.</p><span class="stepstate future">In development</span></article>
+      <article class="step"><div class="stepno">STEP 03</div><h3>Compare program outputs</h3><p>Compare a fault-injected run with a baseline and calculate output differences. A reliable, general method for defining and detecting harmful thresholds still needs validation.</p><span class="stepstate">Initial implementation</span></article>
+      <article class="step"><div class="stepno">STEP 04</div><h3>Validate and interpret the results</h3><p>Test threshold definitions against independent measurements, investigate inconsistent runs and establish where the method does and does not generalise.</p><span class="stepstate future">Next validation stage</span></article>
     </div>
   </div>
 </section>
@@ -95,11 +95,11 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 
 <section class="section evidence" id="evidence">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow">04 / Technical evidence</div><h2>A first demonstration, with measurable results.</h2></div><p>Current results come from one compiled ROS 2 program, simulated IMU data and selected timing-fault scenarios. They are early technical evidence, not broad validation across robots.</p></div>
+    <div class="section-head"><div><div class="eyebrow">04 / Technical evidence</div><h2>A limited technical demonstration — not yet a validated measurement method.</h2></div><p>Results come from one compiled ROS 2 program and simulated IMU data. They show that controlled fault injection and output comparison are possible in this setup. They do not yet establish that estimated harm thresholds are accurate or generalisable.</p></div>
     <div class="metrics">
-      <article class="metric"><strong>55 / 60</strong><h3>Repeated runs matched</h3><p>Pairs of repeated runs produced identical output values, using a controlled clock and message order.</p></article>
+      <article class="metric"><strong>55 / 60</strong><h3>Pairs had identical outputs</h3><p>Five of the 60 pairs differed. The causes of those differences have not yet been fully established, so repeatability remains an open validation question.</p></article>
       <article class="metric"><strong>3.7°</strong><h3>A sudden change in heading</h3><p>In one measured scenario, a gap before a turn led to a 3.7° heading error once harm began.</p></article>
-      <article class="metric"><strong>9 / 10</strong><h3>New thresholds estimated</h3><p>For this program, estimated harm onset matched the measured onset in 9 of 10 new scenarios.</p></article>
+      <article class="metric"><strong>OPEN</strong><h3>Threshold validity</h3><p>Exploratory threshold estimates exist, but the acceptance criteria, tolerance and independent validation protocol still need to be defined. No predictive-performance claim is made.</p></article>
     </div>
     <div class="case">
       <div><div class="eyebrow" style="color:var(--acid)">MEASURED EXAMPLE</div><h3>When the gap happens matters.</h3><p>Single gaps in simulated IMU data, tested with robot_localization. The program and its settings were unchanged.</p></div>
@@ -115,41 +115,35 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
   <div class="wrap">
     <div class="section-head"><div><div class="eyebrow kicker">05 / Development status</div><h2>What works today — and what does not yet.</h2></div><p>RobustLoop is an early-stage engineering project. The distinction between demonstrated components and planned capabilities is intentional.</p></div>
     <div class="status-grid">
-      <article class="status-card"><div class="status-label">Implemented / demonstrated</div><h3>Harm measurement</h3><ul><li>One compiled, unchanged robot_localization ROS 2 package.</li><li>Simulated IMU data and lost or late message scenarios.</li><li>Single gaps across turns, ramps and slaloms.</li><li>Controlled clock and repeatable message order.</li><li>Measured output error and initial estimates for unrun scenarios.</li></ul></article>
-      <article class="status-card future"><div class="status-label">Next development / validation</div><h3>Real-world risk prioritisation</h3><ul><li>Frequency analysis from real sensor logs.</li><li>Validation with robotics teams and real operating data.</li><li>Additional programs, settings and processing models.</li><li>Scenarios with multiple gaps and broader fault patterns.</li><li>Combined risk ranking and recommendations.</li></ul></article>
+      <article class="status-card"><div class="status-label">Implemented / demonstrated</div><h3>Initial technical implementation</h3><ul><li>One compiled, unchanged robot_localization ROS 2 package.</li><li>Simulated IMU data and controlled lost or late message scenarios.</li><li>Single gaps across turns, ramps and slaloms.</li><li>Controlled clock and message order.</li><li>Baseline comparison and calculation of output differences.</li><li>Exploratory threshold estimates, not yet validated as reliable predictions.</li></ul></article>
+      <article class="status-card future"><div class="status-label">Next development / validation</div><h3>Central proof still required</h3><ul><li>Define measurable harm and threshold criteria before testing.</li><li>Investigate the five differing repeated-run pairs.</li><li>Compare threshold estimates with held-out measured scenarios using a stated tolerance.</li><li>Test sensitivity to program settings, inputs and scenario variation.</li><li>Establish the method's limits before claiming generalisation.</li></ul></article>
     </div>
   </div>
 </section>
 
 <section class="section roadmap" id="roadmap">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow kicker">06 / The next 18 months</div><h2>From technical demonstration to partner validation.</h2></div><p>The roadmap is a proposed development plan, subject to funding and access to robotics partners.</p></div>
+    <div class="section-head"><div><div class="eyebrow kicker">06 / The next 18 months</div><h2>From initial implementation to independently checked measurements.</h2></div><p>The first funded stage is designed to test the central measurement claim before expanding the product or presenting it as a validated tool.</p></div>
     <div class="phases">
-      <article class="phase"><div class="when">MONTHS 01—06</div><h3>Extend the engine</h3><p>Add another processing model, broaden program and configuration coverage, test multiple-gap scenarios and define a portable input/output workflow for analysis alongside existing tools.</p></article>
-      <article class="phase"><div class="when">MONTHS 07—12</div><h3>Validate with real data</h3><p>Work with at least one robotics partner, analyse real sensor logs and test one practical workflow for bringing data or outputs from existing simulation and testing tools into RobustLoop.</p></article>
-      <article class="phase"><div class="when">MONTHS 13—18</div><h3>Test product value</h3><p>Validate a repeatable workflow with partner teams, combine measured impact with observed fault frequency where data allows, and test pilot use and willingness to pay.</p></article>
+      <article class="phase"><div class="when">MONTHS 01—06</div><h3>Establish measurement validity</h3><p>Define output metrics and harm thresholds in advance. Investigate run-to-run differences, repeat the test matrix and compare threshold estimates with held-out measurements using explicit acceptance criteria.</p></article>
+      <article class="phase"><div class="when">MONTHS 07—12</div><h3>Test robustness and transfer</h3><p>Evaluate the validated method across additional scenarios, settings and a second processing model. Document where results hold, where they fail and what additional assumptions are required.</p></article>
+      <article class="phase"><div class="when">MONTHS 13—18</div><h3>Evaluate real-world relevance</h3><p>Only after the measurement method passes defined checks, use partner data to assess real-world timing patterns and test whether the results improve an engineering team's decisions.</p></article>
     </div>
   </div>
 </section>
 
 <section class="section funding" id="funding">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow">07 / Funding</div><h2>Seeking support for the next stage.</h2></div><p>RobustLoop is seeking grant funding and support from non-dilutive funders to finance full-time development and validation with robotics partners. No equity investment or company shares are being offered.</p></div>
+    <div class="section-head"><div><div class="eyebrow">07 / Funding</div><h2>Seeking support for the next stage.</h2></div><p>RobustLoop is seeking grant funding and non-dilutive support for the next technical stage: establishing whether its measurement method can reliably identify and quantify timing-fault effects. The detailed budget is shared directly with relevant funding partners.</p></div>
     <div class="funding-grid">
-      <div class="askbox"><div class="eyebrow" style="color:var(--acid)">INDICATIVE FUNDING TARGET · 18 MONTHS</div><div class="amount">€170k</div><p>A provisional funding target for grants, awards and other non-dilutive support. This is not an equity round, company valuation or offer of shares.</p><p>Founder costs and the final budget will be reviewed once the country of establishment and applicable payroll and tax rules are decided.</p></div>
-      <div class="budgetbox"><h3>Planned use of funds</h3><div class="budget-list">
-        <span>Founder costs (full-time)</span><b>€60,000</b>
-        <span>External technical support</span><b>€32,000</b>
-        <span>Test infrastructure</span><b>€14,000</b>
-        <span>Pilot integration</span><b>€12,000</b>
-        <span>Legal and administration</span><b>€10,000</b>
-        <span>Cloud and software</span><b>€5,000</b>
-        <span>Travel and customer meetings</span><b>€7,000</b>
-        <span>Grant applications and administration</span><b>€3,000</b>
-        <span>Contingency</span><b>€10,000</b>
-        <span>Liquidity reserve</span><b>€17,000</b>
-        <span class="total">Total</span><b class="total">€170,000</b>
-      </div><p class="funding-note">Budget allocations are provisional planning assumptions and may change after funder discussions, incorporation and cost validation.</p></div>
+      <div class="askbox"><div class="eyebrow" style="color:var(--acid)">THE NEXT TECHNICAL MILESTONE</div><h3 style="font-size:25px;line-height:1.2;margin:18px 0">Establish whether the measurement method is trustworthy.</h3><p>Support will fund a defined validation programme: measurement criteria, repeatability investigation, held-out tests and independent review before broader product claims are made.</p><p>Funding requirements and milestone budgets are available for direct discussion with grant providers and other non-dilutive supporters.</p></div>
+      <div class="budgetbox"><h3>What the next stage must establish</h3><div class="budget-list">
+        <span>Operational definition of output harm</span><b>Defined</b>
+        <span>Causes of inconsistent run pairs</span><b>Investigated</b>
+        <span>Threshold estimates vs held-out measurements</span><b>Validated</b>
+        <span>Limits across settings and scenarios</span><b>Documented</b>
+        <span>Independent technical review</span><b>Completed</b>
+      </div><p class="funding-note">These are proposed validation outcomes, not completed achievements or guaranteed results.</p></div>
     </div>
   </div>
 </section>
@@ -157,11 +151,11 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 <section class="section founder" id="founder">
   <div class="wrap founder-grid">
     <div class="founder-mark" aria-hidden="true">CJ<span style="font:11px var(--mono);letter-spacing:.12em;display:block;text-align:center;margin-top:-30px">FOUNDER</span></div>
-    <div class="founder-copy"><div class="eyebrow kicker">08 / Founder</div><h2>Built around a practical engineering question.</h2><p><strong>Christina Jacob</strong> is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop.</p><p>She is developing RobustLoop to answer a specific question: when do timing faults in sensor data begin to affect what a robot's software does, and which of those faults should a team address first?</p><p>The project has been developed independently to its current demonstration stage. The next phase is focused on technical expansion and validation with robotics teams.</p><a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">Connect on LinkedIn ↗</a></div>
+    <div class="founder-copy"><div class="eyebrow kicker">08 / Founder</div><h2>Built around a practical engineering question.</h2><p><strong>Christina Jacob</strong> is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop.</p><p>She is developing RobustLoop to answer a specific question: when do timing faults in sensor data begin to affect what a robot's software does, and which of those faults should a team address first?</p><p>The project has reached an initial implementation stage in one simulated ROS 2 setup. The next phase is focused on testing the validity and limits of its central measurement method before broader deployment claims are made.</p><a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">Connect on LinkedIn ↗</a></div>
   </div>
 </section>
 
-<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Work with RobustLoop</div><h2>Keep your stack. Understand the timing faults that matter.</h2><p>Robotics teams and engineers are invited to discuss timing-fault analysis, access to sensor data, and ways to test RobustLoop alongside their existing tools. Early-stage investors are welcome to get in touch as well.</p></div><a class="button" href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop%20—%20let%27s%20talk">Contact Christina <span class="arrow">↗</span></a></div></section>
+<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Work with RobustLoop</div><h2>Help test the central measurement claim.</h2><p>I am looking for technical reviewers and robotics engineers who can challenge the measurement approach, examine its assumptions and help define meaningful validation tests. Data access may become useful at a later stage; the immediate goal is to establish whether the method itself is sound.</p></div><a class="button" href="mailto:christina.jacob.ms@gmail.com?subject=RobustLoop%20—%20let%27s%20talk">Contact Christina <span class="arrow">↗</span></a></div></section>
 </main>
 <footer><div class="wrap footer-inner"><span>ROBUSTLOOP · CHRISTINA JACOB · UNIVERSITY OF BONN</span><span>EARLY TECHNICAL VALIDATION · DECEMBER 2026</span><span><a href="mailto:christina.jacob.ms@gmail.com">EMAIL</a> · <a href="https://www.linkedin.com/in/christina-jacob-71a3b2425" target="_blank" rel="noopener">LINKEDIN</a></span></div></footer>
 </body>
