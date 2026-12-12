@@ -1,84 +1,105 @@
 # RobustLoop — Funding & Support Brief
 
-**Timing-fault analysis for sensor-driven software**  
+**Timing-fault measurement for robotics software**  
 Christina Jacob · Solo founder · December 2026
 
-## The problem
+## The engineering question
 
-Sensor-driven systems depend on data arriving at the right time. A delayed or missing message does not have a fixed effect: its impact depends on when it occurs, the operating scenario, and the software processing it.
+A delayed or missing sensor message can have different effects depending on when it occurs, what the robot is doing and how the software processes the data.
 
-RobustLoop addresses a specific engineering problem: **when does a delayed or missing sensor message begin to change a specific program's output, and how large does that effect become?** The answer depends on the timing and placement of the fault, the operating scenario and the software processing the data.
+RobustLoop is investigating whether these effects can be measured systematically for a specific robotics program:
 
-## The product
+**Can we reliably determine when a timing fault begins to change a program's output, how that effect develops, and under which conditions the result can be trusted?**
 
-RobustLoop is a specialised timing-fault analysis tool designed to work within robotics development and testing workflows.
+This is a technical question, not yet a validated product claim.
 
-It controls timing and message order, introduces defined lost or late sensor messages, runs an unchanged compiled program, and compares its outputs with a baseline. The aim is to measure the onset and severity of timing-related output changes.
+## What has been implemented
 
-Its defined focus is the relationship between sensor-message timing and software output: controlled fault injection, repeatable execution and measurement of output impact.
+The current setup provides an initial technical foundation:
 
-## Why now / workflow fit
+- One compiled, unchanged ROS 2 `robot_localization` program.
+- Simulated IMU data.
+- Controlled clock and message order.
+- Lost and late message scenarios, including single gaps across turns, ramps and slaloms.
+- Baseline comparison and calculation of output differences.
+- Exploratory methods for estimating harm thresholds.
 
-RobustLoop is designed to complement the tools robotics teams use to generate scenarios, collect sensor data and test software. Its analysis can use controlled replay today; importing data from external simulation platforms and real robot logs is a development goal that will be validated with partners.
+This demonstrates that controlled timing faults can be introduced and program outputs compared in the selected setup. It does not yet establish that the method's harm thresholds are valid, accurate or transferable to other programs and real operating data.
 
-## Evidence to date
+## Preliminary observations and open questions
 
-The current technical demonstration uses one compiled, unchanged ROS 2 `robot_localization` program with simulated IMU data and controlled timing faults.
+- **55 of 60** pairs of repeated runs produced identical output values. Five pairs differed. The causes of those differences have not yet been fully established; repeatability remains an open validation question.
+- **3.7°** heading error was observed in one simulated IMU scenario. This is a result from one program and one controlled setup, not a general performance figure.
+- Exploratory threshold estimates have been compared with measured onset in a small set of scenarios. The acceptance criteria, tolerance and independent validation protocol need to be defined before any predictive-performance claim is justified. The previous 9/10 observation is therefore not presented as a validated accuracy result.
 
-- **55 of 60** pairs of repeated runs produced identical output values.
-- **3.7°** heading error was measured in one scenario after a gap before a turn.
-- **9 of 10** estimated harm thresholds matched measured onset in new scenarios.
+## The central technical risk
 
-These are early results from a limited setup. They do not establish performance across different robots, programs or real-world sensor logs.
+The key uncertainty is whether RobustLoop can distinguish meaningful output changes from ordinary run-to-run variation and define a harm threshold that is operationally meaningful rather than selected after seeing the results.
 
-## Initial customer hypothesis
+The next stage must address this directly:
 
-The initial customer focus is robotics software and autonomy teams that need to quantify how delayed or missing sensor messages affect a particular software component, especially in scenarios where timing changes the system's behaviour.
+1. Define output metrics and harm criteria before running validation tests.
+2. Investigate the five differing repeated-run pairs and establish the sources of variation.
+3. Separate calibration scenarios from held-out test scenarios.
+4. Compare estimated thresholds with measured results using a pre-defined tolerance.
+5. Repeat tests across relevant input conditions and document failure cases.
+6. Obtain independent technical review of the protocol and results.
 
-The first commercial step is a scoped technical pilot using a partner's program, sensor data or simulation output. Willingness to pay and repeatability across teams remain to be validated.
+A negative or mixed result is also informative: it will show which assumptions need to change and where the method cannot yet be used reliably.
 
-## Product development plan — 18 months
+## Development stages
 
-1. **Months 1–6 — Generalise the analysis engine.** Add a second message-processing model, broaden program and configuration coverage, test multiple-gap scenarios, and define a portable input/output workflow.
-2. **Months 7–12 — Validate with real data.** Work with at least one robotics partner, analyse real sensor logs, and test one practical workflow for bringing data or outputs from existing simulation and testing tools into RobustLoop.
-3. **Months 13–18 — Validate product value.** Demonstrate a repeatable workflow with partner teams, combine measured impact with observed fault frequency where data permits, and test pilot use and willingness to pay.
+### Stage 1 — Establish measurement validity
 
-The plan depends on access to partner software, sensor logs and engineering time. Partner validation and external workflow integrations are planned milestones.
+- Define output metrics, baseline conditions and harm thresholds in advance.
+- Investigate run-to-run differences and strengthen execution provenance.
+- Evaluate threshold estimation against held-out scenarios.
+- Report error, coverage, false detections and uncertainty where applicable.
+- Document limitations and obtain independent technical review.
 
-## Funding plan
+**Exit evidence:** a documented validation protocol, complete test results, explained repeatability limitations and a clear statement of which claims are supported.
 
-**Indicative target: €170,000 in grant funding and other non-dilutive support over 18 months.**
+### Stage 2 — Test robustness and transfer
 
-RobustLoop is seeking support from grant providers, foundations, public innovation programmes, awards and other mission-aligned funders. This is not a request for equity investment. No company shares or ownership stake are being offered.
+- Evaluate the method with another processing model, including an arrival-driven message-processing mode.
+- Expand scenarios, program settings and fault patterns.
+- Test multiple-gap cases.
+- Determine which parts of the method transfer and which require program-specific assumptions.
 
-| Planned use | Amount |
-|---|---:|
-| Founder costs | €60,000 |
-| External technical support | €32,000 |
-| Test infrastructure | €14,000 |
-| Pilot integration | €12,000 |
-| Legal and administration | €10,000 |
-| Cloud and software | €5,000 |
-| Travel and customer validation | €7,000 |
-| Grant applications and administration | €3,000 |
-| Contingency | €10,000 |
-| Liquidity reserve | €17,000 |
-| **Total** | **€170,000** |
+**Exit evidence:** measured results across the expanded test matrix, with failures and limitations reported rather than hidden.
 
-This is a provisional funding budget, not a confirmed financing requirement or company valuation. The incorporation country is undecided; founder costs and payroll assumptions must be checked against the selected jurisdiction. The funding strategy is non-dilutive: grants and support funding, not investment in exchange for shares.
+### Stage 3 — Establish real-world relevance
 
-## Key milestones
+Only after the central measurement method passes defined validation checks:
 
-- **Month 6:** Second processing model evaluated; multiple-gap scenarios tested; reproducible analysis workflow documented.
-- **Month 12:** At least one partner validation completed or a clearly documented reason for delay; real sensor data analysed; external-tool data path tested.
-- **Month 18:** Repeatable partner workflow demonstrated; impact and occurrence data combined where available; pilot economics and willingness to pay assessed.
+- Work with robotics engineers to select a relevant use case.
+- Assess access to real sensor data and program outputs.
+- Compare controlled test patterns with observed timing behaviour.
+- Determine whether the measurements improve an actual engineering decision.
+- Evaluate pilot workflow and willingness to pay.
+
+Real sensor logs are not treated as proof that the method works. They are a later validation environment and a way to test practical relevance.
+
+## Why external input matters
+
+At this stage, the most useful external contribution is technical scrutiny: challenging the definition of harm, reviewing the repeatability protocol, checking the threshold evaluation and identifying relevant failure cases. Access to partner data may follow once the measurement method and data requirements are sufficiently defined.
+
+No robotics partner commitment is currently confirmed. The project is seeking conversations with engineers and potential validation partners, not presenting partner validation as already secured.
+
+## Funding approach
+
+RobustLoop is seeking grant funding and other non-dilutive support for a staged technical validation programme. The detailed budget, assumptions and proposed milestones are shared directly with relevant funding organisations.
+
+The funding is intended to establish the validity and limits of the core measurement method before broader product development and commercial claims. The amount and scope will be matched to the funding programme, eligible costs and evidence required at each milestone.
+
+No equity investment or company shares are being offered under the current funding strategy. The incorporation country remains undecided, so founder-cost and payroll assumptions require jurisdiction-specific review.
 
 ## Founder
 
-Christina Jacob is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop. The project has been developed independently to its current technical demonstration stage.
+Christina Jacob is a Mathematics and Physics student at the University of Bonn and the solo founder of RobustLoop. The project has been developed independently to its current initial technical implementation stage.
 
 **Contact:** christina.jacob.ms@gmail.com  
 **LinkedIn:** https://www.linkedin.com/in/christina-jacob-71a3b2425
 
 ---
-*This brief distinguishes demonstrated capabilities from development goals. It is an early-stage project summary, not an offer to sell securities or a guarantee of future performance.*
+*This brief distinguishes implemented components, preliminary observations, open technical questions and proposed work. It does not claim that RobustLoop is already a validated measurement or risk-prioritisation product.*
