@@ -1,126 +1,130 @@
 # RobustLoop — Product and Validation Roadmap
 
-**Staged development plan · December 2026**  
-**Product focus:** Investigate whether the effects of delayed and missing sensor messages on a specific robotics program can be measured reliably, and establish the limits of that method before expanding its use.
+**Staged development plan · December 2026**
 
-## The central question
+## Product focus
 
-> Can RobustLoop reliably determine when a timing fault begins to change a program's output, how the effect develops, and under which conditions that measurement is valid?
+RobustLoop investigates how defined faults in sensor streams are measured and recognised by robotics software. It connects three separate things:
 
-This is the central technical claim to test. It is not yet established across programs or real-world systems.
+1. **Injection:** the fault configured for a test.
+2. **Measurement:** the resulting characteristics of the sensor stream.
+3. **Consumer classification:** whether a specific software consumer sets its corresponding fault-type flag.
 
-## Current baseline — December 2026
+The current reference consumer is the ROS 2 implementation `RobustImuIntegrator`. Its classifications are specific to its implemented criteria. They are not universal measures of robot danger, damage or safety.
 
-### Implemented in one test setup
+## Current baseline
 
-- One compiled, unchanged ROS 2 `robot_localization` program.
-- Simulated IMU data.
-- Controlled clock and message order.
-- Lost and late messages, including single gaps across turns, ramps and slaloms.
-- Baseline comparison and calculation of output differences.
-- Exploratory harm-threshold estimation.
+### Implemented
 
-### Preliminary observations
+- Controlled injection of defined faults into synthetic sensor streams.
+- Measurement of stream parameters, including interval spread, packet loss, latency excursions, timestamp jumps, clock drift and outlier behaviour.
+- Parameter-specific absolute floors and a 25% relative tolerance for confirming stream parameters.
+- Clean-stream null uncertainty estimates and a repeated-copy gate based on K=20 copies.
+- A reference consumer with explicit criteria for six fault types: `jitter`, `packet_loss`, `latency_excursion`, `stale_timestamp`, `clock_drift` and `outlier_burst`.
+- Phase-shifted repeats to distinguish Deterministic outcomes from Timing outcomes.
+- An eight-case synthetic held-out split protected from prompt probing, arm-menu probing and replay.
 
-- 55 of 60 repeated-run pairs produced identical output values; five pairs differed and require investigation.
-- A 3.7° heading error was observed in one simulated scenario.
-- Threshold estimates have been explored on a limited set of scenarios, but their acceptance criteria, tolerance and independent validity have not yet been established.
+### Exact held-out coverage
 
-### Not yet demonstrated
+The eight cases include:
+- `freeze` (Arm)
+- `none` (Arm)
+- `ambiguous` (Arm; `present_faults` empty)
+- `packet_loss` (sqlite3; rate 0.05, burst 4, transport jitter 0)
+- `outlier_burst` (csv; 4 samples, 30 σ, transport jitter 0)
+- `none` (Strom; csv)
+- `ambiguous` (Strom; csv; `present_faults` empty)
+- `jitter` (mcap; 2.0 ms, transport jitter 0.5 ms)
 
-- A validated, general method for defining harmful output changes.
-- Reliable threshold estimation on held-out scenarios under pre-defined acceptance criteria.
-- Explained repeatability across the full test matrix.
-- Transfer across different programs, processing models and robot types.
-- Analysis of real-log occurrence frequency.
-- Combined severity and occurrence risk ranking.
-- Validated integrations with external simulation or testing platforms.
-- Practical value or willingness to pay established with partner teams.
+Only three of the six consumer fault types appear in the held-out set: `packet_loss`, `outlier_burst` and `jitter`. The set does not include `latency_excursion`, `stale_timestamp`, `clock_drift` or `overload`. **latency_excursion is absent from the held-out set today.**
 
-## Phase 1 — Validate the measurement method
+The held-out set is a limited independent check. It does not validate all six fault types or establish transfer to other consumers, real robot data or safety outcomes.
 
-**Objective:** Establish whether the central measurements are valid and repeatable in the initial program.
+### Important interpretation rules
 
-Work:
-- Define output metrics, baseline conditions and harm criteria before running the validation set.
-- Investigate the five differing repeated-run pairs.
-- Record program hash, configuration, input data, injected fault, clock and message order for each run.
-- Separate scenarios used to develop the method from held-out scenarios used to test it.
-- Compare estimated harm thresholds with measured onset using a pre-defined tolerance.
-- Measure false detections, missed detections, estimation error and coverage where applicable.
-- Include negative and ambiguous cases; document where the method fails.
-- Obtain independent technical review of the protocol and results.
+- The reference consumer requires at least eight messages.
+- Its `Harm` flag is an operational flag emitted by the reference consumer. A stream fault is recorded only when the consumer sets the corresponding flag on the freshly generated clean stream.
+- If the consumer does not set the flag, the result means only that the reference consumer did not flag that fault type under its own criteria.
+- Orientation angle is measured alongside the stream analysis. The stored regression bound is `max(measured error × 3, 10⁻⁴ rad)`; orientation error does not trigger recording.
+- No general onset time is stored as a detector parameter. An injection `onset_fraction` is a placement setting, not a measured onset. Timestamp jumps are measured by jump height. Latency-excursion run logic is used internally, but onset, period and channel are not reported detector parameters.
+- The 25% relative tolerance applies to stream parameter confirmation. It is not a general prediction-accuracy claim. The consumer's fault criteria and the orientation regression bound are separate thresholds.
 
-Exit evidence:
-- A written protocol with operational definitions and acceptance criteria.
-- A complete, traceable test matrix.
-- Explained repeatability differences or a quantified residual variability range.
-- Held-out threshold results reported with the agreed tolerance.
-- A limitations report and an independent review.
+## Phase 1 — Validate stream measurement and consumer classification
 
-**Gate:** Do not present threshold estimation as validated unless the pre-defined criteria are met. If they are not met, revise the method and repeat the validation rather than expanding claims.
-
-## Phase 2 — Test robustness and transfer
-
-**Objective:** Determine whether the validated approach works beyond the initial processing model and narrow scenario set.
+**Objective:** establish how consistently configured injection parameters correspond to measured stream parameters, and how the reference consumer classifies independent cases.
 
 Work:
-- Add an arrival-driven message-processing mode, such as a filter that processes messages as they arrive.
-- Evaluate another program or processing model.
-- Expand program settings, input conditions and scenario coverage.
-- Test multiple-gap patterns.
-- Strengthen deterministic replay and execution provenance.
-- Define a portable input/output format only against a demonstrated workflow need.
+- Expand held-out cases to cover `latency_excursion`, `stale_timestamp` and `clock_drift`.
+- Keep overload separate unless and until an explicit consumer criterion and test definition are implemented.
+- Report configured-to-measured agreement separately for each parameter, including the relevant absolute floor, relative tolerance and uncertainty.
+- Report reference-consumer flags separately from stream-parameter agreement.
+- Examine phase-shifted repeats and distinguish deterministic outcomes from timing-dependent outcomes.
+- Include ambiguous and negative cases, and document unexpected flags and absent flags.
+- Preserve input, configuration, seed, injection parameters, send/receive ordering and consumer version for each test.
+- Obtain independent technical review.
 
-Exit evidence:
-- Results across the expanded test matrix.
-- Repeatability and threshold performance reported separately for each model and scenario class.
-- Known unsupported execution models and limitations documented.
-- A clear account of which parts transfer and which remain program-specific.
+**Exit evidence:**
+- A traceable test matrix and documented measurement protocol.
+- Per-parameter measurement results.
+- Per-fault consumer classification results on expanded held-out cases.
+- Repeatability and phase-sensitivity results.
+- A limitations report and independent technical review.
 
-**Gate:** Do not claim generalisation from a second model alone. State the tested scope and remaining limits.
+**Gate:** do not claim that a fault type is validated unless it has been tested on appropriate independent cases and its results are reported separately.
 
-## Phase 3 — Establish real-world relevance
+## Phase 2 — Test transfer across consumers and processing models
 
-**Objective:** Determine whether the validated measurement method addresses a real engineering need.
+**Objective:** determine which parts of the method remain consistent across different robotics software.
 
 Work:
-- Consult robotics engineers about current timing-fault investigation and testing workflows.
-- Agree a scoped use case before requesting sensitive or extensive data.
-- Where appropriate, obtain permission to analyse real sensor logs and associated program outputs.
-- Compare observed timing patterns with controlled fault-injection scenarios.
-- Evaluate whether the results change a test, debugging or engineering decision.
-- Assess integration effort and pilot use.
-- Test willingness to pay only after a concrete workflow has been demonstrated.
+- Add another robotics software consumer and processing model.
+- Separate stream-level measurement behaviour from consumer-specific detection logic.
+- Test additional sensor sources and formats where they answer a defined validation question.
+- Document assumptions that depend on message ordering, timestamps, consumer implementation or processing model.
 
-Exit evidence:
-- A documented use case and partner feedback.
-- Real-data findings with data coverage and limitations stated.
-- A repeatable workflow demonstrated in the agreed scope.
-- Evidence of practical value, or a clear decision to change the use case.
+**Exit evidence:**
+- Results for each tested consumer and model.
+- A clear account of what transfers and what remains consumer-specific.
+- Known unsupported cases and execution models.
 
-Real logs and partner participation are not substitutes for validating the method. They are later stages that test external relevance and practical fit.
+**Gate:** do not generalise from one additional consumer to robotics software as a whole.
+
+## Phase 3 — Establish practical relevance
+
+**Objective:** determine whether the validated analysis addresses a concrete engineering workflow.
+
+Work:
+- Consult robotics engineers about timing-fault investigation, testing and debugging.
+- Agree a scoped use case before requesting real sensor logs or extensive data access.
+- Compare controlled cases with real sensor streams where appropriate.
+- Evaluate whether the analysis changes a test, debugging or engineering decision.
+- Assess integration effort and pilot use only after the workflow is understood.
+
+**Exit evidence:**
+- A documented use case and feedback from relevant engineers.
+- Real-data findings with coverage and limitations stated.
+- Evidence of practical value, or a decision to revise the use case.
 
 ## Architecture and evidence principles
 
-1. **Measure before predicting.** Keep measured output differences separate from estimated thresholds.
-2. **Define harm before testing.** Avoid selecting thresholds after inspecting the validation results.
-3. **Separate development and validation data.** Use held-out scenarios for performance claims.
-4. **Preserve provenance.** Record program version, configuration, input, injected fault, baseline and output comparison.
-5. **Report uncertainty.** Include run variability, coverage, errors and failure cases.
-6. **Keep scope explicit.** A result for one ROS 2 package is not evidence for every robotics program.
-7. **Validate before integrating.** Do not treat real logs, partner data or external-platform integration as proof of the central method.
+1. **Keep the three layers separate.** Injection settings, measured stream parameters and consumer flags are different evidence.
+2. **Keep classifications consumer-specific.** A missing flag is not proof that a fault is harmless to a robot or another program.
+3. **Use parameter-specific tolerances.** The 25% relative tolerance and absolute floors apply to stream parameter confirmation, not general predictive accuracy.
+4. **Report the actual held-out scope.** The current set has eight synthetic cases and only three of the six consumer fault types.
+5. **Do not infer onset from injection placement.** An injector placement parameter is not a measured detector output.
+6. **Preserve provenance.** Record the input, configuration, seed, fault settings, message ordering and consumer version.
+7. **Validate before transferring.** Results from one reference consumer do not establish generalisation to other programs or real robots.
 
 ## Main risks and responses
 
 | Risk | Response |
 |---|---|
-| The threshold definition does not correspond to meaningful harm | Define output metrics and acceptance criteria with independent technical review before validation. |
-| Run-to-run differences undermine comparisons | Investigate the five differing pairs, strengthen provenance and quantify residual variation. |
-| Threshold estimates fail on held-out scenarios | Report the failure, revise the method and retest; do not make predictive claims prematurely. |
-| Results do not transfer to another program | State program-specific limits and identify which assumptions depend on the processing model. |
-| Real sensor logs are difficult to obtain | Treat partner access as a later dependency; do not use lack of logs to imply real-world validation. |
-| Teams already cover adjacent evaluation needs | Test the exact workflow gap with engineers before investing in integrations or commercial claims. |
+| Configured and measured stream parameters disagree | Report per-parameter error, uncertainty and tolerance failures; investigate rather than hiding them. |
+| Held-out coverage is too narrow | Add independent cases for fault types absent from the current split. |
+| Consumer flags are mistaken for universal harm | Describe them as flags from the named reference consumer under its implemented criteria. |
+| Results vary with phase or repeat | Report Deterministic and Timing outcomes separately and test the phase sensitivity. |
+| Results do not transfer to another consumer | State the tested scope and identify consumer-specific assumptions. |
+| Practical relevance remains unproven | Define a concrete workflow with robotics engineers before claiming value or requesting extensive real data. |
 
 ## Funding alignment
 
@@ -129,4 +133,4 @@ The current funding strategy is to seek grants and other non-dilutive support fo
 The incorporation country is undecided. Founder-cost and payroll assumptions require jurisdiction-specific review. No company shares are being offered under the current funding strategy.
 
 ---
-*This roadmap is a proposed sequence of tests and decision gates. Milestones are targets, not claims that the method will necessarily pass validation.*
+*This roadmap describes implemented components, current evidence limits and proposed validation gates. Milestones are targets, not claims that the method has passed them.*
