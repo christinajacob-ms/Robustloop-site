@@ -18,7 +18,7 @@ button{color:#101b25;border:0;background:#d5f36a;padding:11px 15px;border-radius
 details{margin-top:24px;background:#fffefa;padding:16px 20px}summary{cursor:pointer;font-weight:650}details p{font-size:15px;margin-top:12px}footer{padding:46px 0}footer a{overflow-wrap:anywhere}footer p{margin:15px 0}.foot{margin-top:30px;font-size:14px;color:#c5d5dc}
 @media(max-width:680px){.hero,section{padding:32px 0}.grid{grid-template-columns:1fr;gap:18px}.num{font-size:29px}.dark{padding:15px}.plot{overflow-x:auto}svg{min-width:560px}.tag{font-size:11px}nav{font-size:13px}.brand{font-size:18px}}
 </style></head>
-<body><header><div class="wrap"><nav><a class="brand" href="index.html">RobustLoop</a><a href="#next">Next test ↓</a><a href="#about">About Christina</a></nav>
+<body><header><div class="wrap"><nav><a class="brand" href="index.html">RobustLoop</a><a href="#ros2">ROS 2 replay ↓</a><a href="#next">Next test ↓</a><a href="#about">About Christina</a></nav>
 <div class="hero"><div class="tag">Robotics test notes &nbsp; / &nbsp; 14 Dec 2026</div>
 <h1>Same angles. Same 200 Hz.<br><em>Why did the error change?</em></h1>
 <p>I’m Christina Jacob. I’m building RobustLoop to help robotics developers decide which timing faults to retest after a software update. Before comparing versions, I wanted to know how much the test itself could change the result.</p></div></div></header>
@@ -45,7 +45,21 @@ details{margin-top:24px;background:#fffefa;padding:16px 20px}summary{cursor:poin
 <p><strong>What I now check in a replay</strong> &nbsp; I keep both recording lengths and compare missing samples, angles and timestamps separately. An offline recalculation can conceal what a shorter run showed.</p>
 <details><summary>Inspect the comparison at sample 1,952</summary><p>In the shorter run, the clean angle was 0.605362 rad and the modified angle was 0.568255 rad. In the longer run both were 0.605362 rad. Samples 1,948–1,951 had been absent from the shorter modified output. Reprocessing also changed the timestamps of all 1,996 previously accepted outputs. This test measures differences from the corresponding clean run, independently of the simulated reference used above.</p></details>
 </section>
-<section id="next"><div class="tag">03 &nbsp; / &nbsp; Proposed · Navigation regression test</div>
+<section id="ros2"><div class="tag">03 &nbsp; / &nbsp; Measured · ROS 2 Jazzy · Synthetic inputs</div>
+<h2>Did the same thing happen in a ROS 2 filter?</h2>
+<p>In an unmodified <code>robot_localization</code> extended Kalman filter, shifting sensor timestamps by −20 ms changed the published heading and produced one fewer odometry message in every trial. Adding one input had a different effect. Earlier headings agreed wherever the timestamps could be paired. The differences appeared at the end of the replay.</p>
+<div class="grid">
+<div class="metric"><strong>2,000 inputs · odometry messages</strong><span class="num">502 → 501</span><small>Original → shifted · five runs each</small></div>
+<div class="metric"><strong>2,001 inputs · odometry messages</strong><span class="num">503 → 502</span><small>Original → shifted · five runs each</small></div></div>
+<p><strong>Why keep both tests?</strong> The offline integrator chose a clock for the entire recording. With this ROS 2 filter, adding a sample produced no such change in the earlier matched headings. A replay test needs to distinguish when outputs appear, how many appear and what values they contain.</p>
+<details><summary>Inspect the 20 runs and the limits of the comparison</summary>
+<p>Five fresh processes per condition ran the installed C++ ekf_node (robot_localization 3.8.4). The 200 Hz synthetic IMU stream used fast_sweep, seed 14, with the offset starting at index 1,948. Receipt time drove the simulated clock. All runs ended at the same simulated time, including those waiting without the extra input.</p>
+<p>I compared wrapped yaw at exact, unique output timestamps. The shared interval ends just before the extra input’s receipt time. The figures below are the largest RMS differences across the 25 pairings for each comparison. The pairings reuse the same five runs per condition.</p>
+<p><strong>Changing timestamps.</strong> Shared-interval RMS was 0.00296 rad with 2,000 inputs and 0.00299 rad with 2,001. Peak absolute difference was 0.034 rad in both comparisons. There were no matching tail timestamps between original and shifted runs, so the tail difference is unknown.</p>
+<p><strong>Adding one input.</strong> With and without the fault, RMS was zero on earlier matched outputs and 0.00730 rad in the matched tail. Repeats within each condition agreed on matched yaw. Some timestamps remained unmatched. No interpolation was used.</p>
+<p>These are differences between independent runs. A lower output count cannot identify a rejected input. The test does not show retroactive changes to published messages, a hardware outcome or a change in planning decisions.</p>
+<p><small>Replay ID · 20261214T125813Z</small></p></details></section>
+<section id="next"><div class="tag">04 &nbsp; / &nbsp; Proposed · Navigation regression test</div>
 <h2>How old is a measurement when a planner uses it?</h2>
 <p>I want to keep sensor and planner rates fixed and vary when the planner runs relative to incoming measurements. For the same recorded inputs, I would log which observation each planning cycle actually used, its age at that point and the resulting motion command.</p>
 <p>If the age changes while the command stays the same, that distinction matters for choosing regression tests. I haven’t tested this on a navigation stack yet.</p>
