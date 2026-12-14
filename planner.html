@@ -19,7 +19,7 @@ details{margin-top:24px;background:#fffefa;padding:16px 20px}summary{cursor:poin
 </style></head>
 <body><header><div class="wrap"><nav><a class="brand" href="timing.html">Christina Jacob</a><small>14 DEC 2026</small></nav>
 <div class="hero"><div class="tag">Robotics test notes · Proposed experiment</div><h1>How old is a sensor reading when the planner uses it?</h1>
-<p>I study mathematics and physics at the University of Bonn. These are my working notes on sensor timing. I share the data and assumptions behind each test so you can check my reasoning.</p>
+<p>This interactive example explores how a planner’s schedule affects the age of the latest available reading. It assumes the planner can use each reading as soon as it arrives.</p>
 </div></div></header>
 <main class="wrap"><div class="topics" role="navigation" aria-label="Test notes"><a href="timing.html">Reference time</a><a href="window.html">Replay length</a><a href="filter.html">ROS 2 filter</a><a href="planner.html" aria-current="page">Planner timing</a></div>
 <section><h2>Two milliseconds can put a different reading in reach.</h2><p>Here’s the test I’m considering. Keep the sensor at 10 Hz and the planner at 20 Hz. Shift the planner’s schedule by 2 ms. Can that change which observation informs the next command?</p>
@@ -34,7 +34,7 @@ details{margin-top:24px;background:#fffefa;padding:16px 20px}summary{cursor:poin
 <p><strong>What I would test.</strong> Replay the same observations and record which ones entered each model update, which model version the planner read and the command it produced. I would compare commands at equivalent robot states. Moving the planning cycle also moves the decision time, so a change in the command alone would leave the cause uncertain.</p>
 <p>My <a href="timing.html">earlier 200 Hz test</a> changed the time used to score an angle. This proposal asks when new information actually becomes available to a planner.</p>
 <div class="actions"><a href="planner.html">Link to this note</a><a href="timing.html">See the original 1.5 ms experiment →</a></div></section>
-</main><footer id="about"><div class="wrap"><p>RobustLoop is my independent project. I’m developing a tool to help robotics teams choose which sensor timing tests to repeat after a software update.</p><div class="foot"><a href="index.html">Project overview</a> &nbsp; · &nbsp; <a href="mailto:christina.jacob.ms@gmail.com">christina.jacob.ms@gmail.com</a></div></div></footer><script>
+</main><footer id="about"><div class="wrap"><p>Christina Jacob · Robotics testing and development notes</p><div class="foot"><a href="index.html">Project overview</a> &nbsp; · &nbsp; <a href="mailto:christina.jacob.ms@gmail.com">Contact</a></div></div></footer><script>
 function at(t){const capture=t>=110?100:0;return [capture,t-capture]}
 const phase=document.getElementById('phase'),age=document.getElementById('age');
 function update(){const t=Number(phase.value), [capture,delta]=at(t);age.textContent='Plan at '+t+' ms · Capture at '+capture+' ms · Age '+delta+' ms'}
