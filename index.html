@@ -31,17 +31,17 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
   <div class="wrap nav">
     <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>RobustLoop</a>
     <nav class="navlinks" aria-label="Main navigation">
-      <a href="#approach">Approach</a><a href="#evidence">Evidence</a><a href="#roadmap">Roadmap</a><a href="#founder">Founder</a><a class="navcta" href="#contact">Get in touch ↗</a>
+      <a href="timing.html">Test notes</a><a href="#evidence">Evidence</a><a href="#roadmap">Roadmap</a><a href="#founder">Founder</a><a class="navcta" href="#contact">Get in touch ↗</a>
     </nav>
   </div>
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
         <div class="eyebrow kicker">Sensor-stream fault analysis for robotics</div>
-        <h1>How does robotics software recognise <em>faulty sensor streams?</em></h1>
-        <p class="hero-copy">RobustLoop injects defined faults into sensor streams, measures the resulting stream characteristics and checks how a specific robotics software consumer classifies them. The current implementation uses one ROS 2 reference consumer with explicit detection criteria. The next task is to test how consistently those measurements and classifications hold across independent cases.</p>
-        <div class="hero-actions"><a class="button" href="#approach">How it works <span class="arrow">↓</span></a><a class="button secondary" href="#contact">Discuss technical validation <span class="arrow">↗</span></a></div>
-        <p class="hero-note">EARLY TECHNICAL STAGE · ONE REFERENCE CONSUMER · SYNTHETIC TEST DATA</p>
+        <h1>How does sensor timing <em>change a robot’s calculations?</em></h1>
+        <p class="hero-copy">I’m Christina Jacob. I’m building a tool to help robotics developers test how sensor timing affects software after an update. My first check is simple. Did the calculated angle change, or did the test compare it with a reference at a different time?</p>
+        <div class="hero-actions"><a class="button" href="timing.html">Explore the 1.5 ms test <span class="arrow">→</span></a><a class="button secondary" href="#approach">How it works <span class="arrow">↓</span></a></div>
+        <p class="hero-note">LOCAL PROTOTYPE · SYNTHETIC SENSOR DATA</p>
       </div>
       <div class="visual" role="img" aria-label="Conceptual illustration of a sensor stream with controlled timing faults and consumer classification">
         <div class="visual-top"><span><i class="live-dot"></i>CONTROLLED STREAM TEST</span><span>ROS 2 / IMU</span></div>
