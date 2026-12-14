@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How old is a sensor reading when the planner uses it? | Christina Jacob</title>
+<meta name="description" content="Two milliseconds can put a different reading in reach."><style>
+*{box-sizing:border-box}body{margin:0;color:#142530;background:#f5f4ee;font:17px/1.58 system-ui,sans-serif}header,footer{background:#101b25;color:#f5f4ee}
+.wrap{width:min(1060px,90%);margin:auto}nav,.line,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:21px 0;border-bottom:1px solid #34424a;font-size:15px}a{color:inherit;text-underline-offset:4px}a:hover{color:#027167}header a:hover,footer a:hover,.dark a:hover{color:#d5f36a}
+.brand{font-size:21px;font-weight:800;text-decoration:none;letter-spacing:-.7px}.brand:before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;border:3px solid #d5f36a;border-radius:50%;vertical-align:-2px}
+.tag,small,button,.num{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.055em}.tag{text-transform:uppercase;color:#09675d}header .tag,footer .tag{color:#d5f36a}
+.hero{padding:52px 0 62px}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5.5vw,71px);letter-spacing:-.055em;line-height:1.04;margin:18px 0 24px}em{color:#d5f36a;font-style:normal}.hero p{color:#d4dfe3;max-width:760px;font-size:clamp(17px,2vw,20px)}
+section{padding:48px 0;border-bottom:1px solid #bac5c1}h2{font-size:clamp(26px,3vw,38px);line-height:1.14;letter-spacing:-.038em;margin:12px 0 18px}p{max-width:740px}p+p{margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:28px 0}.metric{border-top:2px solid #172632;padding:16px 0 0}.num{font-size:clamp(21px,3.2vw,39px);letter-spacing:-.055em;font-weight:500;display:block;margin:7px 0}.num b{color:#0a7064}.num i{font-style:normal;color:#a33f1c}small{font-weight:400;letter-spacing:.01em}
+.dark{color:#fffefa;background:#172632;padding:24px;border-radius:12px}.dark h3{font-size:18px}.legend{justify-content:flex-start;font-size:14px;margin:10px 0;color:#dfe9ee}.legend span:before{content:"";display:inline-block;width:20px;margin-right:7px;border-top:3px solid #d5f36a;vertical-align:middle}.legend span+span:before{border-color:#ff956f}
+svg{display:block;width:100%;height:auto}.plot{margin:16px 0}.axis{font:14px monospace;fill:#d7e3e7}.dark p{font-size:14px;color:#d7e3e7}
+button{color:#101b25;border:0;background:#d5f36a;padding:11px 15px;border-radius:6px;cursor:pointer}button:hover{background:#edffb1}
+details{margin-top:24px;background:#fffefa;padding:16px 20px}summary{cursor:pointer;font-weight:650}details p{font-size:15px;margin-top:12px}footer{padding:46px 0}footer a{overflow-wrap:anywhere}footer p{margin:15px 0}.foot{margin-top:30px;font-size:14px;color:#c5d5dc}
+@media(max-width:680px){.hero,section{padding:32px 0}.grid{grid-template-columns:1fr;gap:18px}.num{font-size:29px}.dark{padding:15px}.plot{overflow-x:auto}svg{min-width:560px}.tag{font-size:11px}nav{font-size:13px}.brand{font-size:18px}}
+
+.wrap{max-width:920px}.hero{padding:30px 0 34px}h1{font-size:clamp(29px,4vw,47px);max-width:800px}.hero p{font-size:17px}nav{justify-content:flex-start}.brand{margin-right:auto}.brand:before{display:none}.topics{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;padding:14px 0 0}.topics a{padding:7px 0;color:#37515d;text-decoration:none}.topics a[aria-current]{color:#005d50;border-bottom:3px solid #007163;font-weight:700}.topics a:hover{text-decoration:underline}section{padding:28px 0}.scroll{overflow:auto;margin:22px 0}table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%;background:#fffefa;text-align:left}th,td{padding:12px;border-bottom:1px solid #c9d4d0}th{background:#e2ebe6}aside{background:#e3ebe5;border-left:4px solid #007163;padding:20px;margin-top:25px}aside p{font-size:19px;margin:9px 0 16px}.actions{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:15px;font-weight:600;margin-top:19px}.dark{margin:22px 0}input{width:100%;accent-color:#d5f36a;cursor:pointer}output{color:#d5f36a;font-weight:700;display:block;margin:10px 0}.dark button{margin:6px 8px 8px 0}.dark a{color:#d5f36a}footer{padding:25px 0}code{overflow-wrap:anywhere}.hero a{color:#d5f36a}summary{line-height:1.6}a:focus-visible,button:focus-visible{outline:3px solid #eb8554;outline-offset:3px}
+@media(max-width:600px){th,td{font-size:13px;padding:9px 6px}.wrap{width:91%}.topics{gap:4px 14px}.hero p{font-size:16px}.topics a{font-size:14px}nav{gap:8px}.brand{font-size:17px}p{font-size:16px}}
+</style></head>
+<body><header><div class="wrap"><nav><a class="brand" href="timing.html">Christina Jacob</a><small>14 DEC 2026</small></nav>
+<div class="hero"><div class="tag">Robotics test notes · Proposed experiment</div><h1>How old is a sensor reading when the planner uses it?</h1>
+<p>I study mathematics and physics at the University of Bonn. These are my working notes on sensor timing. I share the data and assumptions behind each test so you can check my reasoning.</p>
+</div></div></header>
+<main class="wrap"><div class="topics" role="navigation" aria-label="Test notes"><a href="timing.html">Reference time</a><a href="window.html">Replay length</a><a href="filter.html">ROS 2 filter</a><a href="planner.html" aria-current="page">Planner timing</a></div>
+<section><h2>Two milliseconds can put a different reading in reach.</h2><p>Here’s the test I’m considering. Keep the sensor at 10 Hz and the planner at 20 Hz. Shift the planner’s schedule by 2 ms. Can that change which observation informs the next command?</p>
+<div class="dark"><div class="tag" style="color:#d5f36a">Illustration only · No navigation run yet</div>
+<h3 style="margin:12px 0">Sensor readings arrive 10 ms after capture</h3>
+<p>Readings captured at 0 and 100 ms arrive at 10 and 110 ms. Assume each is usable immediately and the planner always takes the newest available reading.</p>
+<div id="demo" hidden><label for="phase">Move the planning cycle</label>
+<input id="phase" type="range" min="90" max="130" step="1" value="109">
+<output for="phase" id="age" aria-live="polite"></output>
+<button type="button" id="early">Plan at 109 ms</button><button type="button" id="late">Plan at 111 ms</button></div></div><div class="scroll"><table><thead><tr><th>Planner runs</th><th>Newest capture</th><th>Age at use</th></tr></thead><tbody><tr><td>109 ms</td><td>0 ms</td><td>109 ms</td></tr><tr><td>111 ms</td><td>100 ms</td><td>11 ms</td></tr></tbody></table></div>
+<p>The 98 ms drop follows directly from those assumptions. At exactly 110 ms the example processes the arrival first. A real planner may read an environmental model that has yet to incorporate the latest observation.</p>
+<p><strong>What I would test.</strong> Replay the same observations and record which ones entered each model update, which model version the planner read and the command it produced. I would compare commands at equivalent robot states. Moving the planning cycle also moves the decision time, so a change in the command alone would leave the cause uncertain.</p>
+<p>My <a href="timing.html">earlier 200 Hz test</a> changed the time used to score an angle. This proposal asks when new information actually becomes available to a planner.</p>
+<aside><div class="tag">Open question</div><p>In a navigation system you’ve worked with, how could you tell which sensor readings actually contributed to the map the planner used?</p><a href="mailto:christina.jacob.ms@gmail.com?subject=Planner%20timing%20%E2%80%94%20tracing%20a%20reading%20through%20a%20map%20update">Email me about planner timing ↗</a></aside>
+<div class="actions"><a href="planner.html">Link to this note</a><a href="timing.html">See the original 1.5 ms experiment →</a></div></section>
+</main><footer id="about"><div class="wrap"><p>RobustLoop is my independent project. I’m developing a tool to help robotics teams choose which sensor timing tests to repeat after a software update.</p><div class="foot"><a href="index.html">Project overview</a> &nbsp; · &nbsp; <a href="mailto:christina.jacob.ms@gmail.com?subject=Planner%20timing%20%E2%80%94%20tracing%20a%20reading%20through%20a%20map%20update">christina.jacob.ms@gmail.com</a></div></div></footer><script>
+function at(t){const capture=t>=110?100:0;return [capture,t-capture]}
+const phase=document.getElementById('phase'),age=document.getElementById('age');
+function update(){const t=Number(phase.value), [capture,delta]=at(t);age.textContent='Plan at '+t+' ms · Capture at '+capture+' ms · Age '+delta+' ms'}
+phase.oninput=update;
+document.getElementById('early').onclick=()=>{phase.value=109;update()};
+document.getElementById('late').onclick=()=>{phase.value=111;update()};
+update();document.getElementById('demo').hidden=false;
+</script></body></html>

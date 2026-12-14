@@ -39,7 +39,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
       <div>
         <div class="eyebrow kicker">Sensor-stream fault analysis for robotics</div>
         <h1>How does sensor timing <em>change a robot’s calculations?</em></h1>
-        <p class="hero-copy">I’m Christina Jacob. I’m building a tool to help robotics developers test how sensor timing affects software after an update. My first check is simple. Did the calculated angle change, or did the test compare it with a reference at a different time?</p>
+        <p class="hero-copy">I’m Christina Jacob, a mathematics and physics student at the University of Bonn. RobustLoop is my project to help robotics developers test how sensor timing affects software after an update. My first check is simple. Did the calculated angle change, or did the test compare it with a reference at a different time?</p>
         <div class="hero-actions"><a class="button" href="timing.html">Explore the 1.5 ms test <span class="arrow">→</span></a><a class="button secondary" href="#approach">How it works <span class="arrow">↓</span></a></div>
         <p class="hero-note">LOCAL PROTOTYPE · SYNTHETIC SENSOR DATA</p>
       </div>
@@ -91,7 +91,7 @@ header{background:var(--navy);color:var(--white);position:relative;overflow:hidd
 </section>
 <section class="section evidence" id="evidence">
   <div class="wrap">
-    <div class="section-head"><div><div class="eyebrow">04 / Technical evidence</div><h2>A defined measurement and classification setup — with limited held-out coverage.</h2></div><p>The classification study below used the internal reference consumer. A separate <a href="timing.html#ros2">ROS 2 replay</a> measured changes in the published heading and output count of an unmodified filter. The held-out split contains eight cases. It is an initial independent check, not broad validation across all fault types or robotics programs.</p></div>
+    <div class="section-head"><div><div class="eyebrow">04 / Technical evidence</div><h2>A defined measurement and classification setup — with limited held-out coverage.</h2></div><p>The classification study below used the internal reference consumer. A separate <a href="filter.html">ROS 2 replay</a> measured changes in the published heading and output count of an unmodified filter. The held-out split contains eight cases. It is an initial independent check, not broad validation across all fault types or robotics programs.</p></div>
     <div class="metrics">
       <article class="metric"><strong>6</strong><h3>Consumer fault types</h3><p>The reference consumer has explicit criteria for jitter, packet loss, latency excursion, stale timestamp, clock drift and outlier burst.</p></article>
       <article class="metric"><strong>8</strong><h3>Synthetic held-out cases</h3><p>The protected split includes packet loss, outlier burst and jitter, as well as freeze, none and ambiguous cases.</p></article>
